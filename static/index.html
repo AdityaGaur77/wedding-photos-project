@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShaadiLens — AI Wedding Album Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%234a0e18'/%3E%3Ccircle cx='24' cy='24' r='22' fill='none' stroke='%23d4af37' stroke-width='3'/%3E%3Crect x='11' y='17' width='26' height='16' rx='3.5' fill='%23d4af37'/%3E%3Ccircle cx='24' cy='25' r='5.4' fill='%234a0e18'/%3E%3Ccircle cx='24' cy='25' r='2.1' fill='%23d4af37'/%3E%3Crect x='18' y='13.5' width='12' height='4.6' rx='1.8' fill='%23d4af37'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" fill="none" stroke="#d4af37" stroke-width="2.6"/>
+      <path d="M24 6c2.5 4.4 2.5 8.6 0 12.4-2.5-3.8-2.5-8 0-12.4z" fill="#d4af37" opacity=".9"/>
+      <rect x="10.5" y="18" width="27" height="17" rx="4" fill="none" stroke="#d4af37" stroke-width="2.4"/>
+      <circle cx="24" cy="26.5" r="5.6" fill="none" stroke="#d4af37" stroke-width="2.4"/>
+      <circle cx="24" cy="26.5" r="1.4" fill="#d4af37"/>
+      <rect x="17.5" y="14.4" width="13" height="4.4" rx="2" fill="#d4af37"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-name">ShaadiLens</span>
+      <span class="brand-tag">AI Wedding Album Studio</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="shortcutsBtn" class="btn-ghost">Shortcuts</button>
+    <button id="newProjectBtn" class="btn-gold">+ New Wedding</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">Your weddings</div>
+    <div id="projectList" class="project-list"></div>
+    <div class="side-foot">Local &amp; private — photos never leave this machine unless you enable Cloud AI.</div>
+  </aside>
+
+  <main class="workspace" id="workspace">
+
+    <!-- ============ EMPTY STATE ============ -->
+    <section id="emptyState" class="empty-state">
+      <div class="empty-hero">
+        <div class="empty-eyebrow">THE MODERN INDIAN WEDDING, SORTED</div>
+        <h1>From 5,000 RAW frames<br>to one <em>perfect</em> album.</h1>
+        <p class="empty-sub">Upload the whole wedding — mehendi to vidaai. ShaadiLens auto-sorts by ceremony, culls the blurry and the blinked, finds the frame-worthy shots, and builds the shareable album for you.</p>
+        <button class="btn-gold btn-big" id="emptyNewBtn">Create your first wedding</button>
+      </div>
+      <div class="how-row">
+        <div class="how-card"><div class="how-num">1</div><h3>Upload everything</h3><p>Drag &amp; drop entire folders. EXIF time clusters your timeline; bursts and near-duplicates are detected automatically.</p></div>
+        <div class="how-card"><div class="how-num">2</div><h3>AI sorts &amp; scores</h3><p>Indoor/outdoor, faces, smiles, sharpness and exposure are analysed locally. Each photo gets a print-worthy quality score.</p></div>
+        <div class="how-card"><div class="how-num">3</div><h3>Ask for a vibe</h3><p>&ldquo;Candid outside shots during mehendi&rdquo;, &ldquo;best sharp portrait of the bride&rdquo; — just type it and pick from ranked matches.</p></div>
+        <div class="how-card"><div class="how-num">4</div><h3>Export &amp; deliver</h3><p>One-click printable PDF album, a single-file share page for WhatsApp, or a ZIP sorted by ceremony.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ PROJECT WORKSPACE ============ -->
+    <section id="projectView" class="hidden">
+
+      <div class="project-hero">
+        <div class="ph-left">
+          <div class="ph-eyebrow">Wedding of</div>
+          <h1 id="phCouple">—</h1>
+          <div class="ph-meta">
+            <span id="phNameChip" class="chip chip-dim"></span>
+            <span id="phDate" class="chip chip-dim"></span>
+            <span id="phVenue" class="chip chip-dim"></span>
+            <span id="phType" class="chip chip-gold"></span>
+          </div>
+        </div>
+        <div class="ph-right">
+          <div class="ph-stat"><b id="statPhotos">0</b><span>photos</span></div>
+          <div class="ph-stat"><b id="statReviewed">0%</b><span>culled</span></div>
+          <div class="ph-stat"><b id="statFavs">0</b><span>favourites</span></div>
+          <button class="btn-ghost" id="editProjectBtn">Edit details</button>
+          <button class="btn-ghost" id="ceremoniesBtn">Ceremonies</button>
+        </div>
+      </div>
+
+      <div class="cull-progress" title="Percentage of photos you've reviewed (rated, favourited or rejected)">
+        <div class="cull-progress-bar" id="cullBar"></div>
+      </div>
+
+      <div class="tabs" id="tabs" role="tablist">
+        <button class="tab active" data-tab="photos">Photos</button>
+        <button class="tab" data-tab="best">Best Picks</button>
+        <button class="tab" data-tab="people">People</button>
+        <button class="tab" data-tab="albums">Albums</button>
+        <button class="tab" data-tab="shotlist">Shot List</button>
+        <button class="tab" data-tab="stats">Stats</button>
+        <button class="tab" data-tab="settings">Settings</button>
+      </div>
+
+      <!-- ===== PHOTOS TAB ===== -->
+      <div class="tab-panel" id="tab-photos">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l5 5 1.9-1.9-5-5A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z" fill="currentColor"/></svg>
+            <input id="searchInput" type="text" placeholder="Ask for a vibe — &ldquo;candid outdoor couple shots during mehendi&rdquo;…" autocomplete="off">
+            <kbd>/</kbd>
+          </div>
+          <select id="filterCeremony" class="select"></select>
+          <select id="filterScene" class="select">
+            <option value="">Indoor + Outdoor</option>
+            <option value="outdoor">Outdoor only</option>
+            <option value="indoor">Indoor only</option>
+          </select>
+          <select id="filterShow" class="select">
+            <option value="all">All photos</option>
+            <option value="favorites">Favourites</option>
+            <option value="best">Best only</option>
+            <option value="unreviewed">Unreviewed</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <select id="sortBy" class="select">
+            <option value="taken">Sort: Timeline</option>
+            <option value="quality">Sort: Quality</option>
+            <option value="sharpness">Sort: Sharpness</option>
+            <option value="sharpness_asc">Sort: Blurriest first</option>
+            <option value="name">Sort: Name</option>
+            <option value="uploaded">Sort: Recently uploaded</option>
+          </select>
+          <button id="autoSortBtn" class="btn-ghost" title="Cluster photos by EXIF time and assign clusters to ceremonies">Auto-sort by time</button>
+          <button id="findDupsBtn" class="btn-ghost" title="Find near-duplicate frames and reject the weaker ones">Find duplicates</button>
+          <button id="reviewBurstsBtn" class="btn-ghost" title="Review burst groups — keep the sharpest frame, bin the rest">Review bursts</button>
+          <button id="cullSessionBtn" class="btn-ghost" title="Rapid review: unreviewed photos, blurriest first, auto-advance">Cull session</button>
+          <button id="importPicksBtn" class="btn-ghost" title="Import the couple's selection list from the proofing gallery — matching photos get favourited">Import client picks</button>
+          <button id="bestPickBtn" class="btn-ghost" title="Jump to Best Picks">Best picks →</button>
+          <button id="uploadBtn" class="btn-gold">Upload photos</button>
+        </div>
+
+        <div class="query-chips" id="queryChips">
+          <span class="qc-label">Try:</span>
+          <button class="qc" data-q="candid outdoor couple shots">candid outdoor couple shots</button>
+          <button class="qc" data-q="best sharp bride portrait">best sharp bride portrait</button>
+          <button class="qc" data-q="blurry">blurry</button>
+          <button class="qc" data-q="group family">group family</button>
+          <button class="qc" data-q="smiling faces">smiling faces</button>
+          <button class="qc" data-q="vidaai">vidaai</button>
+          <button class="qc" data-q="unreviewed">unreviewed</button>
+        </div>
+
+        <div id="personFilterChip" class="person-chip hidden">
+          <img id="personChipImg" alt=""><span>Showing photos of <b id="personChipLabel">Person</b></span>
+          <button id="clearPersonFilter" class="btn-mini btn-mini-dim">Clear filter</button>
+        </div>
+
+        <div id="bulkBar" class="bulk-bar hidden">
+          <span class="bulk-count"><b id="bulkCount">0</b> selected</span>
+          <select id="bulkCeremony" class="select select-slim"><option value="">Assign ceremony…</option></select>
+          <button class="btn-mini" id="bulkFav">Favourite</button>
+          <button class="btn-mini" id="bulkReject">Reject</button>
+          <button class="btn-mini" id="bulkUnreject">Un-reject</button>
+          <select id="bulkAlbum" class="select select-slim"><option value="">Add to album…</option></select>
+          <button class="btn-mini" id="bulkSelectBest">Select top 25% by quality</button>
+          <button class="btn-mini btn-mini-danger" id="bulkDelete">Delete files</button>
+          <button class="btn-mini btn-mini-dim" id="bulkClear">Deselect</button>
+        </div>
+
+        <div class="grid-info"><span id="gridInfo">0 photos</span><span id="searchNote"></span></div>
+        <div class="photo-grid" id="photoGrid"></div>
+        <div class="load-more-wrap"><button id="loadMoreBtn" class="btn-ghost load-more-btn hidden">Show more</button></div>
+        <div id="gridEmpty" class="grid-empty hidden">
+          <h3>Nothing here yet</h3>
+          <p>Upload this wedding's photos, or clear the current filters.</p>
+          <button class="btn-gold" id="emptyUploadBtn">Upload photos</button>
+        </div>
+      </div>
+
+      <!-- ===== BEST PICKS TAB ===== -->
+      <div class="tab-panel hidden" id="tab-best">
+        <div class="best-controls">
+          <div>
+            <h2>AI best picks</h2>
+            <p class="muted">Highest quality, sharpest, best-exposed frames per ceremony — the ones you'd actually print. Rejected photos are excluded.</p>
+          </div>
+          <div class="best-ctl-right">
+            <label class="inline-label">Per ceremony <input type="number" id="perCeremony" value="8" min="1" max="50" class="num-input"></label>
+            <button id="runBestPicks" class="btn-gold">Pick best</button>
+            <button id="addBestToAlbum" class="btn-ghost">Add all picks to album →</button>
+          </div>
+        </div>
+        <div id="bestGroups"></div>
+      </div>
+
+      <!-- ===== PEOPLE TAB ===== -->
+      <div class="tab-panel hidden" id="tab-people">
+        <div class="best-controls">
+          <div>
+            <h2>Who's who</h2>
+            <p class="muted">Local face recognition (YuNet + SFace) groups every face in this wedding. Rename clusters to Maa / Papa / the couple — then filter the whole library by person. Nothing leaves this machine.</p>
+          </div>
+          <div class="best-ctl-right">
+            <button id="scanFacesBtn" class="btn-gold">Scan faces with AI</button>
+            <button id="rescanFacesBtn" class="btn-ghost" title="Wipe clusters and scan again">Re-scan</button>
+          </div>
+        </div>
+        <div id="faceProgress" class="cloud-progress hidden" style="margin: 6px 0 16px;"><div class="cull-progress-bar" id="faceBar" style="width:0%"></div></div>
+        <div id="faceProgressText" class="grid-info hidden"><span></span></div>
+        <div id="peopleGrid" class="people-grid"></div>
+        <div id="peopleEmpty" class="grid-empty"><h3>No faces scanned yet</h3><p>Hit "Scan faces with AI". ~25 photos per batch — a 2,000-photo wedding takes about a minute.</p></div>
+      </div>
+
+      <!-- ===== ALBUMS TAB ===== -->
+      <div class="tab-panel hidden" id="tab-albums">
+        <div class="albums-layout">
+          <div class="albums-list-col">
+            <div class="albums-list-head">
+              <input id="newAlbumName" class="text-input" placeholder="New album name…">
+              <button id="createAlbumBtn" class="btn-gold">Create</button>
+            </div>
+            <div id="albumsList" class="albums-list"></div>
+          </div>
+          <div class="album-detail-col">
+            <div id="albumDetailEmpty" class="grid-empty"><h3>Select or create an album</h3><p>Add photos from the Photos tab (bulk bar) or from Best Picks.</p></div>
+            <div id="albumDetail" class="hidden">
+              <div class="album-head">
+                <input id="albumNameInput" class="album-name-input">
+                <div class="album-actions">
+                  <button class="btn-ghost" id="exportPdfBtn">PDF album</button>
+                  <button class="btn-ghost" id="exportShareBtn" title="Single-file gallery your couple opens locally: marks favourites, downloads a picks list for you">Proofing gallery</button>
+                  <button class="btn-ghost" id="exportZipBtn">ZIP by ceremony</button>
+                  <button class="btn-ghost btn-danger-ghost" id="deleteAlbumBtn">Delete</button>
+                </div>
+              </div>
+              <div class="album-meta"><span id="albumCount">0 photos</span><span class="muted">Drag to reorder · order is grouped by ceremony for exports</span></div>
+              <div class="photo-grid album-grid" id="albumGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SHOT LIST TAB ===== -->
+      <div class="tab-panel hidden" id="tab-shotlist">
+        <div class="shotlist-head">
+          <div>
+            <h2>Coverage checklist</h2>
+            <p class="muted">The shots every Indian wedding needs. Auto-match scans your uploaded photos for each must-have — unchecked means &ldquo;go get it&rdquo;.</p>
+          </div>
+          <div class="shotlist-head-right">
+            <div class="shotlist-add">
+              <input id="shotAddInput" class="text-input" placeholder="Add your own must-have shot…">
+              <button id="shotAddBtn" class="btn-ghost">Add</button>
+            </div>
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="34"/>
+                <circle class="ring-fg" id="ringFg" cx="40" cy="40" r="34"/>
+              </svg>
+              <div class="ring-label"><b id="ringPct">0%</b></div>
+            </div>
+            <button id="automatchBtn" class="btn-gold">Auto-match with AI</button>
+          </div>
+        </div>
+        <div id="shotlistWrap"></div>
+      </div>
+
+      <!-- ===== STATS TAB ===== -->
+      <div class="tab-panel hidden" id="tab-stats">
+        <div class="stat-cards" id="statCards"></div>
+        <div class="stats-cols">
+          <div class="panel">
+            <h3>Photos per ceremony</h3>
+            <div id="ceremonyBars"></div>
+          </div>
+          <div class="panel">
+            <h3>Scene split <span class="muted">(indoor vs outdoor)</span></h3>
+            <div id="sceneSplit" class="scene-split"></div>
+            <h3 style="margin-top:26px">Rating distribution</h3>
+            <div id="ratingDist" class="rating-dist"></div>
+            <h3 style="margin-top:26px">Top rated frames</h3>
+            <div id="topPhotos" class="top-photos"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SETTINGS TAB ===== -->
+      <div class="tab-panel hidden" id="tab-settings">
+        <div class="settings-grid">
+          <div class="panel">
+            <h3>Cloud AI <span class="chip chip-gold">Optional</span></h3>
+            <p class="muted">Point at any OpenAI-compatible vision endpoint (OpenAI, OpenRouter, a local vLLM…). Without a key, everything works offline — scene, sharpness, faces and quality are still scored locally.</p>
+            <label class="field">API base URL<input id="setApiBase" class="text-input" placeholder="https://api.openai.com/v1"></label>
+            <label class="field">API key<input id="setApiKey" class="text-input" type="password" placeholder="sk-… (stored locally, never leaves this machine except to your endpoint)"></label>
+            <label class="field">Vision model<input id="setModel" class="text-input" placeholder="gpt-4o-mini"></label>
+            <div class="btn-row">
+              <button id="testAiBtn" class="btn-ghost">Test connection</button>
+              <button id="saveAiBtn" class="btn-gold">Save</button>
+              <button id="clearKeyBtn" class="btn-mini btn-mini-dim">Clear key</button>
+            </div>
+            <div class="btn-row">
+              <button id="runCloudBtn" class="btn-ghost">Caption &amp; tag unanalysed photos with AI</button>
+            </div>
+            <div id="cloudProgress" class="cloud-progress hidden"><div class="cull-progress-bar" id="cloudBar" style="width:0%"></div><span id="cloudProgressText"></span></div>
+          </div>
+          <div class="panel">
+            <h3>Export &amp; branding</h3>
+            <p class="muted">Watermark is burned into the PDF album and the share page footer.</p>
+            <label class="field">Studio / watermark text<input id="setWatermark" class="text-input" placeholder="© Sharma Signature Films"></label>
+            <label class="field">Photographer name<input id="setPhotographer" class="text-input" placeholder="Aditya Sharma"></label>
+            <label class="field">ZIP delivery filename prefix <input id="setPrefix" class="text-input" placeholder="e.g. RohitIshani → RohitIshani_0001.jpg"><span class="field-hint">Leave blank to keep camera filenames — required for client-pick import matching.</span></label>
+            <button id="saveBrandBtn" class="btn-gold">Save</button>
+            <h3 style="margin-top:30px">Keyboard shortcuts</h3>
+            <div class="shortcut-grid">
+              <span><kbd>/</kbd> Focus search</span><span><kbd>←</kbd><kbd>→</kbd> Navigate</span>
+              <span><kbd>F</kbd> Favourite</span><span><kbd>X</kbd> Reject</span>
+              <span><kbd>1</kbd>…<kbd>5</kbd> Rate</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</span>
+              <span><kbd>A</kbd> Toggle select</span><span><kbd>E</kbd> Export PDF</span>
+            </div>
+            <h3 style="margin-top:30px" class="danger-heading">Danger zone</h3>
+            <button id="deleteProjectBtn" class="btn-danger">Delete this wedding &amp; its files</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- ============ LIGHTBOX ============ -->
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+  <div id="cullBanner" class="cull-banner hidden">CULL SESSION — blurriest first · <kbd>F</kbd> favourite · <kbd>X</kbd> reject · <kbd>Esc</kbd> end</div>
+  <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">‹</button>
+  <figure class="lb-stage"><img id="lbImage" alt="Wedding photo preview"></figure>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next">›</button>
+  <aside class="lb-panel">
+    <div class="lb-quality"><span class="lb-q-label">Print-worthiness</span><div class="lb-q-meter"><div id="lbQFill"></div></div><b id="lbQNum">0</b></div>
+    <div class="lb-filename" id="lbFilename"></div>
+    <div class="lb-caption" id="lbCaption"></div>
+    <div class="lb-badges" id="lbBadges"></div>
+    <label class="field">Ceremony<select id="lbCeremony" class="select"></select></label>
+    <div class="lb-rating" id="lbRating">
+      <span class="lb-rate-label">Rating</span>
+      <div class="stars" id="lbStars"></div>
+    </div>
+    <div class="lb-actions">
+      <button class="btn-ghost" id="lbFav">Favourite</button>
+      <button class="btn-ghost" id="lbReject">Reject</button>
+      <button class="btn-ghost" id="lbAlbum">Add to album →</button>
+    </div>
+    <div class="lb-exif" id="lbExif"></div>
+    <canvas id="lbHistogram" width="308" height="92" aria-label="RGB histogram"></canvas>
+    <div class="lb-tags" id="lbTags"></div>
+    <div class="lb-tag-add"><input id="lbTagInput" class="text-input" placeholder="Add tag, press Enter…"></div>
+    <button id="lbDelete" class="lb-delete-link">Remove this photo from the library…</button>
+  </aside>
+</div>
+
+<!-- ============ NEW WEDDING MODAL ============ -->
+<div id="newProjectModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>New wedding</h2>
+    <div class="form-grid">
+      <label class="field">Wedding name *<input id="npName" class="text-input" placeholder="Sharma–Kapoor Wedding"></label>
+      <label class="field">Couple<input id="npCouple" class="text-input" placeholder="Rohit &amp; Ishani Sharma"></label>
+      <label class="field">Date<input id="npDate" class="text-input" type="date"></label>
+      <label class="field">Venue<input id="npVenue" class="text-input" placeholder="The Leela Palace, New Delhi"></label>
+      <label class="field">Wedding type<select id="npType" class="select"></select></label>
+      <label class="field">Photographer / studio<input id="npPhotographer" class="text-input" placeholder="Sharma Signature Films"></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="npCancel">Cancel</button>
+      <button class="btn-gold" id="npCreate">Create wedding</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EDIT PROJECT MODAL ============ -->
+<div id="editProjectModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>Edit wedding details</h2>
+    <div class="form-grid">
+      <label class="field">Wedding name<input id="epName" class="text-input"></label>
+      <label class="field">Couple<input id="epCouple" class="text-input"></label>
+      <label class="field">Date<input id="epDate" class="text-input" type="date"></label>
+      <label class="field">Venue<input id="epVenue" class="text-input"></label>
+      <label class="field">Photographer / studio<input id="epPhotographer" class="text-input"></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="epCancel">Cancel</button>
+      <button class="btn-gold" id="epSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AUTO-SORT MODAL ============ -->
+<div id="autoSortModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card modal-wide">
+    <h2>Auto-sort by timeline</h2>
+    <p class="muted">Photos shot close together belong to the same ceremony. We grouped them by EXIF time — assign each cluster to its ceremony.</p>
+    <div id="clusterList" class="cluster-list"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="asCancel">Close</button>
+      <button class="btn-gold" id="asApply">Assign &amp; close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CEREMONIES MODAL ============ -->
+<div id="ceremoniesModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>Manage ceremonies</h2>
+    <p class="muted">Rename, reorder or remove ceremony buckets — varies by wedding. Photos in a deleted ceremony become "Unassigned".</p>
+    <div id="ceremonyRows" class="ceremony-rows"></div>
+    <div class="ceremony-add">
+      <input id="ceremonyAddInput" class="text-input" placeholder="New ceremony — e.g. Gauna ceremony">
+      <button id="ceremonyAddBtn" class="btn-ghost">Add</button>
+    </div>
+    <div class="modal-actions"><button class="btn-ghost" id="ceremoniesClose">Close</button></div>
+  </div>
+</div>
+
+<!-- ============ BURST REVIEW MODAL ============ -->
+<div id="burstModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card modal-wide">
+    <h2>Burst review</h2>
+    <p class="muted">Frames shot within 2.5s of each other. The sharpest frame of each burst is kept — reject the rest in one click.</p>
+    <div id="burstList" class="cluster-list"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="burstCancel">Close</button>
+      <button class="btn-gold" id="burstRejectAll">Reject all non-best frames</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SHORTCUTS MODAL ============ -->
+<div id="shortcutsModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>Keyboard shortcuts</h2>
+    <div class="shortcut-grid shortcut-grid-big">
+      <span><kbd>/</kbd> Focus search</span><span><kbd>Esc</kbd> Close panels</span>
+      <span><kbd>←</kbd><kbd>→</kbd> Previous / next photo</span><span><kbd>A</kbd> Toggle select current</span>
+      <span><kbd>F</kbd> Toggle favourite</span><span><kbd>X</kbd> Toggle reject</span>
+      <span><kbd>1</kbd>–<kbd>5</kbd> Set star rating</span><span><kbd>0</kbd> Clear rating</span>
+      <span><kbd>E</kbd> Export album PDF</span><span><kbd>U</kbd> Upload photos</span>
+    </div>
+    <div class="modal-actions"><button class="btn-gold" id="scClose">Got it</button></div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+<input type="file" id="fileInput" multiple accept="image/*,.heic,.heif" hidden>
+<input type="file" id="picksInput" accept=".txt,.csv,.list" hidden>
+<script src="/static/app.js"></script>
+</body>
+</html>

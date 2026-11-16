@@ -1,0 +1,7 @@
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Face models are large (~39 MB) and fetched by scripts/download_models.py
+models/*.onnx

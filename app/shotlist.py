@@ -1,0 +1,112 @@
+"""Wedding-type templates: ceremony timelines and shot lists."""
+
+WEDDING_TYPES = {
+    "hindu-north": {
+        "label": "Hindu · North Indian",
+        "ceremonies": [
+            "Pre-Wedding Shoot", "Engagement", "Mehendi", "Haldi", "Sangeet",
+            "Baraat", "Jaimala", "Wedding Ceremony (Pheras)", "Vidaai", "Reception",
+        ],
+        "shots": [
+            ("Couple", "Bride and groom portrait together", ["couple", "portrait"]),
+            ("Couple", "Candid laughing couple shot", ["couple", "smile", "candid"]),
+            ("Couple", "Silhouette / dramatic couple shot", ["couple", "sunset", "silhouette"]),
+            ("Bride", "Bride portrait (full attire)", ["bride"]),
+            ("Bride", "Mehendi hands close-up", ["mehendi", "henna", "hands"]),
+            ("Bride", "Bride getting ready / detail shot", ["bride", "getting ready"]),
+            ("Groom", "Groom portrait", ["groom"]),
+            ("Family", "Full family portrait of both families", ["family", "group"]),
+            ("Family", "Bride with her parents", ["bride", "parents", "family"]),
+            ("Family", "Groom with his parents", ["groom", "parents", "family"]),
+            ("Ceremony", "Haldi ritual moment", ["haldi", "ceremony"]),
+            ("Ceremony", "Sangeet performance / dance floor", ["sangeet", "dance"]),
+            ("Ceremony", "Baraat procession entry", ["baraat", "procession"]),
+            ("Ceremony", "Jaimala exchange", ["jaimala", "varmala"]),
+            ("Ceremony", "Pheras around the sacred fire", ["pheras", "agni", "ceremony"]),
+            ("Ceremony", "Sindoor / mangalsutra moment", ["sindoor", "mangalsutra"]),
+            ("Ceremony", "Vidaai emotional farewell", ["vidaai", "bidai"]),
+            ("Details", "Invitation card, shoes, jewellery, décor", ["detail", "decor", "jewellery"]),
+            ("Reception", "Couple with guests / couple cutting cake", ["reception", "cake", "guests"]),
+            ("Candids", "Kids, elders and candid guest moments", ["candid", "kids", "guests"]),
+        ],
+    },
+    "hindu-south": {
+        "label": "Hindu · South Indian",
+        "ceremonies": [
+            "Pre-Wedding Shoot", "Engagement", "Manjal (Haldi)", "Mehendi",
+            "Muhurtham", "Saptapadi", "Vidaai", "Reception",
+        ],
+        "shots": [
+            ("Couple", "Couple portrait together", ["couple", "portrait"]),
+            ("Couple", "Candid couple laughing", ["couple", "smile", "candid"]),
+            ("Bride", "Bride in kanjeevaram / bridal silk portrait", ["bride"]),
+            ("Bride", "Temple jewellery and maang tikka detail", ["bride", "jewellery", "detail"]),
+            ("Bride", "Maalai ceremony (garland exchange)", ["maalai", "garland"]),
+            ("Groom", "Groom portrait", ["groom"]),
+            ("Ceremony", "Muhurtham — thali tying moment", ["thali", "muhurtham"]),
+            ("Ceremony", "Saptapadi (seven steps)", ["saptapadi", "steps"]),
+            ("Ceremony", "Kanyadaanam moment", ["kanyadaanam"]),
+            ("Family", "Family portraits of both sides", ["family", "group"]),
+            ("Details", "Banana leaves, décor, kolam, invitation", ["decor", "detail", "kolam"]),
+            ("Reception", "Reception couple with guests", ["reception", "guests"]),
+        ],
+    },
+    "muslim": {
+        "label": "Muslim · Nikah",
+        "ceremonies": [
+            "Pre-Wedding Shoot", "Mehendi", "Mayun", "Baraat", "Nikah",
+            "Rukhsati", "Walima",
+        ],
+        "shots": [
+            ("Couple", "Couple portrait together", ["couple", "portrait"]),
+            ("Couple", "Candid couple shot", ["couple", "candid"]),
+            ("Bride", "Bride portrait (dupatta / lehenga)", ["bride"]),
+            ("Bride", "Mehendi hands close-up", ["mehendi", "hands"]),
+            ("Groom", "Groom portrait", ["groom"]),
+            ("Family", "Family group portraits", ["family", "group"]),
+            ("Ceremony", "Nikah signing the nikahnama", ["nikah", "signing"]),
+            ("Ceremony", "Imam / qazi ceremony moment", ["nikah", "ceremony"]),
+            ("Ceremony", "Rukhsati farewell", ["rukhsati", "vidaai"]),
+            ("Details", "Invitation, décor, kalire, jewellery", ["detail", "decor"]),
+            ("Reception", "Walima dinner / cake moments", ["walima", "reception", "cake"]),
+        ],
+    },
+    "sikh": {
+        "label": "Sikh · Anand Karaj",
+        "ceremonies": [
+            "Pre-Wedding Shoot", "Engagement", "Milni", "Anand Karaj",
+            "Lavaan", "Reception",
+        ],
+        "shots": [
+            ("Couple", "Couple portrait together", ["couple", "portrait"]),
+            ("Bride", "Bride portrait (red / pink)", ["bride"]),
+            ("Groom", "Groom portrait", ["groom"]),
+            ("Ceremony", "Milni — family greeting ceremony", ["milni"]),
+            ("Ceremony", "Lavaan rounds around Guru Granth Sahib", ["lavaan", "anand karaj"]),
+            ("Ceremony", "Phulkari / kalire detail", ["detail", "phulkari", "kalire"]),
+            ("Family", "Family group portraits", ["family", "group"]),
+            ("Details", "Invitation, décor, jewellery", ["detail", "decor"]),
+            ("Reception", "Reception with guests", ["reception", "guests"]),
+        ],
+    },
+    "christian": {
+        "label": "Christian · Church Wedding",
+        "ceremonies": [
+            "Pre-Wedding Shoot", "Engagement", "Mehendi (optional)", "Church Ceremony",
+            "Reception",
+        ],
+        "shots": [
+            ("Couple", "Couple portrait (garden / golden hour)", ["couple", "portrait"]),
+            ("Bride", "Bride portrait (gown, veil)", ["bride"]),
+            ("Groom", "Groom portrait", ["groom"]),
+            ("Ceremony", "Bride walking down the aisle", ["aisle", "ceremony"]),
+            ("Ceremony", "Exchanging rings / vows", ["rings", "vows"]),
+            ("Ceremony", "First kiss as married couple", ["kiss"]),
+            ("Family", "Family group portraits", ["family", "group"]),
+            ("Details", "Rings, bouquet, invitation, décor", ["detail", "rings", "bouquet"]),
+            ("Reception", "First dance / cake cutting / guests", ["reception", "dance", "cake"]),
+        ],
+    },
+}
+
+DEFAULT_TYPE = "hindu-north"
