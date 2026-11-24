@@ -256,3 +256,36 @@ def test_photo_delete_roundtrip(client, project):
     assert r.status_code == 200
     r = client.get(f"/api/projects/{project}/photos?limit=100")
     assert not any(p["filename"] == "delete_me.jpg" for p in r.json())
+
+
+def test_xmp_sidecar_export(client):
+    import io
+    import zipfile
+    r = client.post("/api/projects", json={
+        "name": "XMP Wedding", "couple_names": "L & R",
+        "wedding_date": "2026-04-01", "wedding_type": "hindu-north",
+    })
+    pid = r.json()["id"]
+    cer = client.get(f"/api/projects/{pid}").json()["ceremonies"][0]
+    files = [
+        ("files", ("DSC_0001.JPG", make_image_bytes("outdoor", seed=601), "image/jpeg")),
+        ("files", ("DSC_0002.JPG", make_image_bytes("indoor", seed=602), "image/jpeg")),
+        ("files", ("DSC_0001.JPG", make_image_bytes("flat", seed=603), "image/jpeg")),  # second camera
+    ]
+    assert client.post(f"/api/projects/{pid}/upload", files=files).json()["uploaded"] == 3
+    photos = sorted(client.get(f"/api/projects/{pid}/photos?limit=10").json(), key=lambda p: p["id"])
+    client.patch(f"/api/photos/{photos[0]['id']}",
+                 json={"rating": 4, "favorite": True, "ceremony_id": cer["id"]})
+    client.patch(f"/api/photos/{photos[1]['id']}", json={"rejected": True})
+
+    r = client.get(f"/api/projects/{pid}/export.xmp.zip")
+    assert r.status_code == 200, r.text
+    zf = zipfile.ZipFile(io.BytesIO(r.content))
+    names = set(zf.namelist())
+    assert "DSC_0001.xmp" in names and "DSC_0002.xmp" in names
+    assert f"duplicates/{photos[2]['id']}/DSC_0001.xmp" in names  # same name never overwrites
+    first = zf.read("DSC_0001.xmp").decode()
+    assert 'xmp:Rating="4"' in first and 'xmp:Label="Red"' in first
+    assert f"<rdf:li>{cer['name']}</rdf:li>" in first
+    second = zf.read("DSC_0002.xmp").decode()
+    assert 'xmp:Rating="-1"' in second and "<rdf:li>Rejected</rdf:li>" in second

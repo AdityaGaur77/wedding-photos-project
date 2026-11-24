@@ -369,3 +369,58 @@ def build_zip(sections: list, dest_path: str, prefix: str = "") -> dict:
             zf.writestr("MISSING.txt", "These files could not be read and are not in this ZIP:\n\n"
                         + "\n".join(f"  - {m}" for m in missing) + "\n")
     return {"written": written, "missing": missing}
+
+
+XMP_README = """Lightroom sidecars from ShaadiLens
+==================================
+
+Copy each .xmp file next to the original photo with the same name, then in
+Lightroom Classic select the photos and choose Metadata > Read Metadata from Files.
+
+- Star rating   -> xmp:Rating (0-5)
+- Rejected      -> xmp:Rating -1 and the keyword "Rejected" (filter on the keyword)
+- Favourite     -> Red colour label and the keyword "Favourite"
+- Ceremony      -> keyword
+
+Lightroom reads .xmp sidecars only for RAW files. JPEG, PNG and similar files keep
+their metadata inside the file, so these sidecars do nothing for them.
+
+Two cameras can give the same file name. Those extra sidecars are in
+duplicates/<ShaadiLens photo id>/ so that no file overwrites another.
+"""
+
+
+def build_xmp(rating: int, rejected: bool, favorite: bool, keywords: list) -> str:
+    """One XMP sidecar packet that Lightroom/Bridge read on 'Read Metadata from Files'."""
+    from xml.sax.saxutils import escape
+    kws = list(keywords) + (["Rejected"] if rejected else []) + (["Favourite"] if favorite else [])
+    label = ' xmp:Label="Red"' if favorite else ""
+    subject = ""
+    if kws:
+        items = "".join(f"<rdf:li>{escape(str(k))}</rdf:li>" for k in kws)
+        subject = f"\n   <dc:subject><rdf:Bag>{items}</rdf:Bag></dc:subject>"
+    return (
+        '<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="ShaadiLens">\n'
+        ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n'
+        '  <rdf:Description rdf:about=""\n'
+        '    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n'
+        '    xmlns:dc="http://purl.org/dc/elements/1.1/"\n'
+        f'    xmp:Rating="{-1 if rejected else int(rating or 0)}"{label}>{subject}\n'
+        '  </rdf:Description>\n'
+        ' </rdf:RDF>\n'
+        '</x:xmpmeta>\n'
+    )
+
+
+def build_xmp_zip(photos: list, dest_path: str) -> int:
+    """photos: dicts with id, filename, rating, rejected, favorite, ceremony (name or None)."""
+    used = set()
+    with zipfile.ZipFile(dest_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("README.txt", XMP_README)
+        for p in photos:
+            name = os.path.splitext(os.path.basename(p["filename"]))[0] + ".xmp"
+            arc = name if name.lower() not in used else f"duplicates/{p['id']}/{name}"
+            used.add(name.lower())
+            zf.writestr(arc, build_xmp(p["rating"], bool(p["rejected"]), bool(p["favorite"]),
+                                       [p["ceremony"]] if p.get("ceremony") else []))
+    return len(photos)

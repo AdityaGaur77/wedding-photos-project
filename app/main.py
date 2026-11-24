@@ -910,6 +910,25 @@ def export_zip(album_id: int, prefix: str = Query(default=None)):
                         background=BackgroundTask(cleanup))
 
 
+@app.get("/api/projects/{pid}/export.xmp.zip")
+def export_xmp(pid: int):
+    """Lightroom XMP sidecars (rating, reject, favourite, ceremony) for every photo."""
+    with db.connect() as conn:
+        project = conn.execute("SELECT name FROM projects WHERE id=?", (pid,)).fetchone()
+        if not project:
+            raise HTTPException(404, "Project not found")
+        rows = conn.execute(
+            "SELECT p.id, p.filename, p.rating, p.rejected, p.favorite, c.name AS ceremony "
+            "FROM photos p LEFT JOIN ceremonies c ON c.id=p.ceremony_id "
+            "WHERE p.project_id=? ORDER BY p.id", (pid,)).fetchall()
+    # sidecars are ~500 bytes each, so 5,000 photos is a few MB: fine in memory
+    buf = io.BytesIO()
+    export_mod.build_xmp_zip([dict(r) for r in rows], buf)
+    filename = re.sub(r"[^A-Za-z0-9]+", "_", project["name"]).strip("_") or "project"
+    return Response(buf.getvalue(), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}_lightroom_xmp.zip"'})
+
+
 @app.post("/api/projects/{pid}/import-selections")
 def import_selections(pid: int, payload: dict = Body(...)):
     """Import a client proofing list. Lines may carry `#<id>` (preferred, unique)

@@ -86,6 +86,7 @@ Selection-file names match camera filenames, so leave the ZIP prefix blank until
 - **Delete files** — single (lightbox) or bulk (selection) removal from the library
 - **Histogram** — live RGB histogram in the lightbox for exposure sanity checks
 - **EXIF camera line** — body · focal length · aperture · ISO · shutter, shown per photo
+- **Send to Lightroom** — one ZIP of `.xmp` sidecars (stars, reject, favourite as Red label, ceremony keyword). Copy them next to your RAW files, then *Metadata → Read Metadata from Files*. Lightroom reads sidecars only for RAW files, not JPEGs.
 - **Delivery prefix** — ZIP export can rename to `RohitIshani_0001.jpg` (off by default to keep proofing names valid)
 
 ### Best picks & albums

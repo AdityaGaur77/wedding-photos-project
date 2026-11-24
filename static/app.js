@@ -129,6 +129,7 @@ function wireStaticEvents() {
   $('#reviewBurstsBtn').onclick = openBurstModal;
   $('#cullSessionBtn').onclick = startCullSession;
   $('#importPicksBtn').onclick = () => $('#picksInput').click();
+  $('#lightroomBtn').onclick = () => state.currentProjectId && (window.location = `/api/projects/${state.currentProjectId}/export.xmp.zip`);
   $('#picksInput').addEventListener('change', onPicksChosen);
   $('#burstCancel').onclick = () => $('#burstModal').classList.add('hidden');
   $('#burstRejectAll').onclick = rejectAllNonBest;
