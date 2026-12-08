@@ -23,6 +23,14 @@ except Exception:
 
 _FACE_CASCADE = None
 _SMILE_CASCADE = None
+_EYE_CASCADE = None
+
+
+def eye_cascade():
+    global _EYE_CASCADE
+    if _EYE_CASCADE is None:
+        _EYE_CASCADE = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_eye.xml")
+    return _EYE_CASCADE
 
 
 def _cascades():
@@ -37,16 +45,44 @@ def _cascades():
     return _FACE_CASCADE, _SMILE_CASCADE
 
 
-def camera_info(img: Image.Image):
-    """Compact EXIF camera string, e.g. 'Canon EOS R5 · 35mm · f/1.8 · ISO400 · 1/250s'."""
+def camera_body(img: Image.Image) -> str:
+    """Make + model only, e.g. 'Canon EOS R5'. Identifies one camera for clock offsets and bursts."""
     try:
         exif = img.getexif()
         make = str(exif.get(271) or "").strip()
         model = str(exif.get(272) or "").strip()
         if make and model.lower().startswith(make.lower()):
-            camera = model
-        else:
-            camera = (make + " " + model).strip() or None
+            return model
+        return (make + " " + model).strip()
+    except Exception:
+        return ""
+
+
+def count_closed_eyes(gray_full: np.ndarray, faces, eye_cascade, scale: float) -> int:
+    """Faces where the eye detector finds no open eye. faces are boxes on an image that is
+    `scale` times smaller than gray_full. Faces under 60px at full size are skipped: too
+    small to judge. shortcut: Haar heuristic (sunglasses and profiles also read as closed);
+    upgrade to an eye-landmark model if false flags annoy users."""
+    closed = 0
+    for (x, y, fw, fh) in faces:
+        X, Y, W, H = (int(v * scale) for v in (x, y, fw, fh))
+        if W < 60:
+            continue
+        upper = gray_full[Y + H // 5:Y + int(H * 0.6), X:X + W]
+        if upper.size == 0:
+            continue
+        upper = cv2.resize(upper, (160, max(1, int(160 * upper.shape[0] / upper.shape[1]))))
+        eyes = eye_cascade.detectMultiScale(upper, scaleFactor=1.1, minNeighbors=6, minSize=(18, 18))
+        if len(eyes) == 0:
+            closed += 1
+    return closed
+
+
+def camera_info(img: Image.Image):
+    """Compact EXIF camera string, e.g. 'Canon EOS R5 · 35mm · f/1.8 · ISO400 · 1/250s'."""
+    try:
+        exif = img.getexif()
+        camera = camera_body(img) or None
 
         def rat(tag, ifd):
             try:
@@ -136,6 +172,24 @@ def _dominant_palette(rgb_small: Image.Image, n: int = 5):
         return []
 
 
+def detect_faces(gray_u8: np.ndarray):
+    """Haar face boxes on the 512px grayscale working copy."""
+    return _cascades()[0].detectMultiScale(gray_u8, scaleFactor=1.15, minNeighbors=6, minSize=(28, 28))
+
+
+def check_closed_eyes(path: str) -> int:
+    """Closed-eye count for a photo analysed before this check existed."""
+    img = ImageOps.exif_transpose(Image.open(path))
+    small = img.copy()
+    small.thumbnail((512, 512))
+    faces = detect_faces(np.asarray(small.convert("L"), dtype=np.uint8))
+    if not len(faces):
+        return 0
+    big = img.copy()
+    big.thumbnail((1600, 1600))
+    return count_closed_eyes(np.asarray(big.convert("L")), faces, eye_cascade(), big.size[0] / small.size[0])
+
+
 def analyze_image(path: str, thumb_out: str = None) -> dict:
     img = Image.open(path)
     img = ImageOps.exif_transpose(img)
@@ -184,10 +238,8 @@ def analyze_image(path: str, thumb_out: str = None) -> dict:
         scene, conf = "unsure", 0.4
 
     # --- faces & smiles ---
-    face_cascade, smile_cascade = _cascades()
-    faces_detected = face_cascade.detectMultiScale(
-        gray_u8, scaleFactor=1.15, minNeighbors=6, minSize=(28, 28)
-    )
+    _, smile_cascade = _cascades()
+    faces_detected = detect_faces(gray_u8)
     faces_count = int(len(faces_detected))
     smiling = 0
     for (x, y, fw, fh) in faces_detected:
@@ -197,6 +249,14 @@ def analyze_image(path: str, thumb_out: str = None) -> dict:
         )
         if len(smiles):
             smiling += 1
+
+    # --- closed eyes: judged on a 1600px copy, the 512px one is too small for eyes ---
+    closed_eyes = 0
+    if faces_count:
+        big = img.copy()
+        big.thumbnail((1600, 1600))
+        closed_eyes = count_closed_eyes(np.asarray(big.convert("L")), faces_detected, eye_cascade(),
+                                        big.size[0] / small.size[0])
 
     # --- palette & hash ---
     palette = _dominant_palette(rgb_small, 5)
@@ -218,6 +278,7 @@ def analyze_image(path: str, thumb_out: str = None) -> dict:
         + 0.12 * contrast_score
         + 0.12 * res_score
         + face_bonus
+        - (10 if closed_eyes else 0)
     )
     quality = float(np.clip(quality, 0, 100))
 
@@ -236,6 +297,8 @@ def analyze_image(path: str, thumb_out: str = None) -> dict:
     else:
         tags.add("group")
         tags.add("crowd")
+    if closed_eyes:
+        tags.add("eyes closed")
     if smiling:
         tags.add("smiling")
         tags.add("candid")
@@ -255,6 +318,8 @@ def analyze_image(path: str, thumb_out: str = None) -> dict:
         "height": height,
         "taken_at": taken_at,
         "camera_info": cam,
+        "camera_body": camera_body(img),
+        "closed_eyes": closed_eyes,
         "scene": scene,
         "scene_confidence": round(conf, 2),
         "sharpness": round(sharp_score, 1),

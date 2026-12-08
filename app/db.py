@@ -1,6 +1,7 @@
 """SQLite storage layer for ShaadiLens."""
 import sqlite3
 import json
+import re
 import os
 import time
 
@@ -100,7 +101,17 @@ CREATE TABLE IF NOT EXISTS photos (
     rating INTEGER DEFAULT 0,
     favorite INTEGER DEFAULT 0,
     rejected INTEGER DEFAULT 0,
-    cloud_analyzed INTEGER DEFAULT 0
+    cloud_analyzed INTEGER DEFAULT 0,
+    camera_body TEXT DEFAULT '',
+    closed_eyes INTEGER,
+    in_place INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS camera_offsets (
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    camera_body TEXT NOT NULL,
+    offset_seconds INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (project_id, camera_body)
 );
 
 CREATE TABLE IF NOT EXISTS shotlist_items (
@@ -176,6 +187,17 @@ def init_db():
             conn.execute("ALTER TABLE photos ADD COLUMN file_hash TEXT DEFAULT ''")
         if "preview_path" not in cols:
             conn.execute("ALTER TABLE photos ADD COLUMN preview_path TEXT DEFAULT ''")
+        if "camera_body" not in cols:
+            conn.execute("ALTER TABLE photos ADD COLUMN camera_body TEXT DEFAULT ''")
+            # older rows: the body is the first part of camera_info unless that part is a lens/exposure value
+            for r in conn.execute("SELECT id, camera_info FROM photos WHERE camera_info != ''").fetchall():
+                first = r["camera_info"].split(" · ")[0]
+                if not re.match(r"^(\d+mm|f/|ISO|1/|\d+(\.\d+)?s$)", first):
+                    conn.execute("UPDATE photos SET camera_body=? WHERE id=?", (first, r["id"]))
+        if "closed_eyes" not in cols:
+            conn.execute("ALTER TABLE photos ADD COLUMN closed_eyes INTEGER")
+        if "in_place" not in cols:
+            conn.execute("ALTER TABLE photos ADD COLUMN in_place INTEGER DEFAULT 0")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_face_instances_project ON face_instances(project_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_face_instances_person ON face_instances(person_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_face_instances_photo ON face_instances(photo_id)")

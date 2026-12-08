@@ -33,6 +33,7 @@ SYNONYMS = {
     "smiling": ["smiling", "smile", "laughing", "happy", "joyful"],
     "sharp": ["sharp", "crisp", "in focus", "clear"],
     "blurry": ["blurry", "blur", "out of focus", "soft focus"],
+    "eyes closed": ["eyes closed", "closed eyes", "blink", "blinking", "blinked"],
     "best": ["best", "top", "greatest", "portfolio", "strongest", "hero"],
     "dark": ["dark", "underexposed", "dim", "night"],
     "bright": ["bright", "overexposed", "blown out"],
@@ -104,6 +105,8 @@ def search(photos, query: str, ceremony_names=None):
                 score += 3 if quality >= 60 else -3
             elif concept == "blurry":
                 score += 3 if (p.get("sharpness", 100) or 0) < 32 else -2
+            elif concept == "eyes closed":
+                score += 5 if (p.get("closed_eyes") or 0) > 0 else -3
             elif concept == "best":
                 score += quality / 12.5
             elif concept == "dark":

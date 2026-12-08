@@ -50,37 +50,29 @@ def _fit(img, max_w, max_h):
     return im
 
 
-def _watermark_text(draw, page_w, page_h, text):
-    if not text:
-        return
-    f = _font(26, bold=True)
-    bbox = draw.textbbox((0, 0), text, font=f)
-    tw = bbox[2] - bbox[0]
-    draw.text((page_w - tw - 40, page_h - 46), text, font=f, fill=(110, 40, 45))
+LAYOUTS = {"grid": (2, 3), "pair": (1, 2), "single": (1, 1)}  # columns, rows per page
 
 
-def build_pages(cover: dict, sections: list, watermark: str = ""):
-    """Return list of PIL pages (used by build_pdf and by tests/previews)."""
-    W, H = 1240, 1754  # A4 @ ~150dpi
-    pages = []
+def iter_pages(cover: dict, sections: list, watermark: str = "", dpi: int = 150, layout: str = "grid"):
+    """Yield album pages one at a time. dpi 150 is a screen proof, 300 is for a print lab.
+    All sizes below are drawn for 150 dpi and scaled by k."""
+    k = dpi / 150
+    S = lambda v: int(round(v * k))  # noqa: E731
+    W, H = S(1240), S(1754)  # A4
+    cols, rows = LAYOUTS.get(layout, LAYOUTS["grid"])
 
     # ---- cover page ----
     page = _gradient((W, H), MAROON, MAROON_DEEP)
     draw = ImageDraw.Draw(page)
-    draw.rounded_rectangle([40, 40, W - 40, H - 40], radius=18, outline=GOLD, width=6)
-    draw.rounded_rectangle([56, 56, W - 56, H - 56], radius=12, outline=GOLD, width=2)
+    draw.rounded_rectangle([S(40), S(40), W - S(40), H - S(40)], radius=S(18), outline=GOLD, width=S(6))
+    draw.rounded_rectangle([S(56), S(56), W - S(56), H - S(56)], radius=S(12), outline=GOLD, width=S(2))
     title = (cover.get("couple_names") or "Wedding Album").upper()
-    f_title = _font(84, bold=True)
-    f_sub = _font(30)
-    f_small = _font(24)
-    y = H // 2 - 240
-    bbox = draw.textbbox((0, 0), title, font=f_title)
-    # wrap title if too wide
-    words = title.split()
+    f_title, f_sub, f_small = _font(S(84), bold=True), _font(S(30)), _font(S(24))
+    y = H // 2 - S(240)
     lines, cur = [], ""
-    for wd in words:
+    for wd in title.split():
         trial = (cur + " " + wd).strip()
-        if draw.textbbox((0, 0), trial, font=f_title)[2] > W - 160 and cur:
+        if draw.textbbox((0, 0), trial, font=f_title)[2] > W - S(160) and cur:
             lines.append(cur)
             cur = wd
         else:
@@ -90,92 +82,95 @@ def build_pages(cover: dict, sections: list, watermark: str = ""):
     for line in lines:
         bbox = draw.textbbox((0, 0), line, font=f_title)
         draw.text(((W - (bbox[2] - bbox[0])) / 2, y), line, font=f_title, fill=CREAM)
-        y += 100
-    # gold divider
-    draw.line([(W / 2 - 180, y + 10), (W / 2 + 180, y + 10)], fill=GOLD, width=3)
+        y += S(100)
+    draw.line([(W / 2 - S(180), y + S(10)), (W / 2 + S(180), y + S(10))], fill=GOLD, width=S(3))
     date_line = cover.get("wedding_date") or ""
     if date_line:
         bbox = draw.textbbox((0, 0), date_line, font=f_sub)
-        draw.text(((W - (bbox[2] - bbox[0])) / 2, y + 30), date_line, font=f_sub, fill=GOLD)
-        y += 90
+        draw.text(((W - (bbox[2] - bbox[0])) / 2, y + S(30)), date_line, font=f_sub, fill=GOLD)
+        y += S(90)
     venue = cover.get("venue") or ""
     if venue:
         bbox = draw.textbbox((0, 0), venue, font=f_small)
-        draw.text(((W - (bbox[2] - bbox[0])) / 2, y + 34), venue, font=f_small, fill=(220, 205, 180))
-    # cover photo polaroid
+        draw.text(((W - (bbox[2] - bbox[0])) / 2, y + S(34)), venue, font=f_small, fill=(220, 205, 180))
     if cover.get("cover_photo") and os.path.exists(cover["cover_photo"]):
-        cover_img = _fit(_load_oriented(cover["cover_photo"]), 480, 640)
-        px = W - cover_img.width - 130
-        py = 150
-        frame = Image.new("RGB", (cover_img.width + 44, cover_img.height + 90), (255, 255, 255))
-        frame.paste(cover_img, (22, 22))
+        cover_img = _fit(_load_oriented(cover["cover_photo"]), S(480), S(640))
+        px, py = W - cover_img.width - S(130), S(150)
+        frame = Image.new("RGB", (cover_img.width + S(44), cover_img.height + S(90)), (255, 255, 255))
+        frame.paste(cover_img, (S(22), S(22)))
         page.paste(frame, (px, py))
         draw = ImageDraw.Draw(page)
-        draw.rounded_rectangle([px, py, px + frame.width, py + frame.height], radius=4, outline=GOLD, width=3)
+        draw.rounded_rectangle([px, py, px + frame.width, py + frame.height], radius=S(4), outline=GOLD, width=S(3))
     footer = "WEDDING ALBUM"
     bbox = draw.textbbox((0, 0), footer, font=f_small)
-    draw.text(((W - (bbox[2] - bbox[0])) / 2, H - 150), footer, font=f_small, fill=GOLD)
-    pages.append(page)
+    draw.text(((W - (bbox[2] - bbox[0])) / 2, H - S(150)), footer, font=f_small, fill=GOLD)
+    yield page
 
     # ---- content pages ----
     page_no = 0
+    per_page = cols * rows
+    gap = S(20)
+    cell_w = (W - S(140) - gap * (cols - 1)) // cols
+    cell_h = (H - S(160) - S(80) - gap * (rows - 1)) // rows
     for section in sections:
-        if not section["photos"]:
-            continue
-        # section header page band
         photos = section["photos"]
-        per_page = 6
         for start in range(0, len(photos), per_page):
-            chunk = photos[start:start + per_page]
             page_no += 1
             page = Image.new("RGB", (W, H), (250, 247, 240))
             draw = ImageDraw.Draw(page)
-            # header band
-            draw.rectangle([0, 0, W, 130], fill=MAROON)
-            draw.rectangle([0, 130, W, 138], fill=GOLD)
-            f_head = _font(46, bold=True)
-            draw.text((70, 34), section["name"].upper(), font=f_head, fill=CREAM)
-            draw.text((W - 130, 52), str(page_no), font=_font(34), fill=GOLD)
-            # grid 2 x 3 polaroid cells
-            cell_w, cell_h = (W - 140) // 2, (H - 130 - 80) // 3
-            for i, path in enumerate(chunk):
-                col, row = i % 2, i // 2
-                x0 = 70 + col * cell_w + col * 20 - (20 if col else 0)
-                y0 = 160 + row * cell_h + row * 16
+            draw.rectangle([0, 0, W, S(130)], fill=MAROON)
+            draw.rectangle([0, S(130), W, S(138)], fill=GOLD)
+            draw.text((S(70), S(34)), section["name"].upper(), font=_font(S(46), bold=True), fill=CREAM)
+            draw.text((W - S(130), S(52)), str(page_no), font=_font(S(34)), fill=GOLD)
+            for i, path in enumerate(photos[start:start + per_page]):
+                col, row = i % cols, i // cols
+                x0 = S(70) + col * (cell_w + gap)
+                y0 = S(160) + row * (cell_h + gap)
                 try:
-                    img = _load_oriented(path)
+                    img = _fit(_load_oriented(path), cell_w - S(60), cell_h - S(70))
                 except Exception:
                     continue
-                img = _fit(img, cell_w - 60, cell_h - 70)
-                frame_w, frame_h = img.width + 28, img.height + 46
+                frame_w, frame_h = img.width + S(28), img.height + S(46)
                 frame = Image.new("RGB", (frame_w, frame_h), (255, 255, 255))
-                frame.paste(img, (14, 12))
-                fx = x0 + (cell_w - frame_w) // 2
-                fy = y0 + (cell_h - frame_h) // 2
+                frame.paste(img, (S(14), S(12)))
+                fx, fy = x0 + (cell_w - frame_w) // 2, y0 + (cell_h - frame_h) // 2
                 page.paste(frame, (fx, fy))
-                ImageDraw.Draw(page).rectangle(
-                    [fx, fy, fx + frame_w, fy + frame_h], outline=(225, 218, 205), width=2
-                )
-            _watermark_text(draw, W, H, watermark or cover.get("photographer") or "")
-            pages.append(page)
+                ImageDraw.Draw(page).rectangle([fx, fy, fx + frame_w, fy + frame_h],
+                                               outline=(225, 218, 205), width=S(2))
+            text = watermark or cover.get("photographer") or ""
+            if text:
+                f = _font(S(26), bold=True)
+                tw = draw.textbbox((0, 0), text, font=f)[2]
+                draw.text((W - tw - S(40), H - S(46)), text, font=f, fill=(110, 40, 45))
+            yield page
 
-    # back cover — one for the whole album, not one per ceremony
+    # back cover: one for the whole album, not one per ceremony
     back = _gradient((W, H), MAROON_DEEP, MAROON)
     draw = ImageDraw.Draw(back)
-    draw.rounded_rectangle([40, 40, W - 40, H - 40], radius=18, outline=GOLD, width=4)
+    draw.rounded_rectangle([S(40), S(40), W - S(40), H - S(40)], radius=S(18), outline=GOLD, width=S(4))
     msg = "Made with ShaadiLens"
-    bbox = draw.textbbox((0, 0), msg, font=_font(30))
-    draw.text(((W - (bbox[2] - bbox[0])) / 2, H / 2), msg, font=_font(30), fill=GOLD)
-    pages.append(back)
+    f = _font(S(30))
+    bbox = draw.textbbox((0, 0), msg, font=f)
+    draw.text(((W - (bbox[2] - bbox[0])) / 2, H / 2), msg, font=f, fill=GOLD)
+    yield back
 
-    return pages
+
+def build_pages(cover: dict, sections: list, watermark: str = "", dpi: int = 150, layout: str = "grid"):
+    """Return list of PIL pages (used by tests and previews)."""
+    return list(iter_pages(cover, sections, watermark, dpi, layout))
 
 
-def build_pdf(cover: dict, sections: list, watermark: str = "") -> bytes:
-    """sections: list of {name, photos:[path]} — returns PDF bytes."""
-    pages = build_pages(cover, sections, watermark)
+def build_pdf(cover: dict, sections: list, watermark: str = "", dpi: int = 150, layout: str = "grid") -> bytes:
+    """sections: list of {name, photos:[path]}. Returns PDF bytes.
+    Each page is kept as a compressed JPEG until the PDF is written: a 300 dpi A4 page is
+    26 MB raw, so 100 raw pages would not fit in memory."""
+    pages = []
+    for p in iter_pages(cover, sections, watermark, dpi, layout):
+        buf = io.BytesIO()
+        p.save(buf, "JPEG", quality=92, dpi=(dpi, dpi))
+        pages.append(Image.open(io.BytesIO(buf.getvalue())))
     out = io.BytesIO()
-    pages[0].save(out, format="PDF", save_all=True, append_images=pages[1:], resolution=150.0)
+    pages[0].save(out, format="PDF", save_all=True, append_images=pages[1:], resolution=float(dpi))
     return out.getvalue()
 
 

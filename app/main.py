@@ -6,7 +6,8 @@ import os
 import re
 import shutil
 import uuid
-from datetime import datetime
+import zipfile
+from datetime import datetime, timedelta
 from typing import List, Optional
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, Query, Body
@@ -21,6 +22,8 @@ from PIL import Image, ImageOps
 from . import db, analysis, search as search_mod, cloud_ai, export as export_mod
 from . import faces as faces_mod
 from . import raw as raw_mod
+from . import jobs
+from . import backup as backup_mod
 from .shotlist import WEDDING_TYPES, DEFAULT_TYPE
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,7 +89,7 @@ def regroup_bursts(conn, project_id: int):
     content diverges (dHash distance > 16 from the previous frame).
     """
     rows = conn.execute(
-        "SELECT id, taken_at, quality, rejected, phash, camera_info FROM photos "
+        "SELECT id, taken_at, quality, rejected, phash, camera_info, camera_body FROM photos "
         "WHERE project_id=? AND taken_at IS NOT NULL ORDER BY taken_at, id",
         (project_id,),
     ).fetchall()
@@ -113,7 +116,7 @@ def regroup_bursts(conn, project_id: int):
             continue
         if prev_ts is not None:
             gap = (ts - prev_ts).total_seconds()
-            camera_changed = (r["camera_info"] or "") != (prev["camera_info"] or "")
+            camera_changed = (r["camera_body"] or r["camera_info"] or "") != (prev["camera_body"] or prev["camera_info"] or "")
             content_jump = analysis.hamming(r["phash"] or "0" * 16, prev["phash"] or "0" * 16) > 16
             if gap > 2.5 or camera_changed or content_jump:
                 flush(current)
@@ -255,110 +258,288 @@ def delete_ceremony(cid: int):
 
 # ---------- upload & analysis ----------
 
+def _sha1(path: str) -> str:
+    h = hashlib.sha1()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _shift_iso(ts: str, seconds: int) -> str:
+    return (datetime.fromisoformat(ts) + timedelta(seconds=seconds)).isoformat(timespec="seconds")
+
+
+def _ingest_file(pid: int, src: str, filename: str, owned: bool) -> dict:
+    """Analyse one photo file and add it to the project.
+
+    owned=True: src is our own copy under data/uploads, removed on failure or duplicate.
+    owned=False: src is the photographer's original (folder import). It is never moved,
+    changed or deleted; only the thumbnail and RAW preview are written under data/.
+    """
+    if not valid_image_ext(filename):
+        return {"filename": filename, "ok": False, "error": "Unsupported file type"}
+    thumb_dir = os.path.join(db.THUMB_DIR, str(pid))
+    os.makedirs(thumb_dir, exist_ok=True)
+    thumb_path = preview_path = None
+
+    def cleanup():
+        for orphan in ((src if owned else None), thumb_path, preview_path):
+            if orphan and os.path.exists(orphan):
+                try:
+                    os.remove(orphan)
+                except OSError:
+                    pass
+
+    try:
+        # byte-identical re-imports (e.g. the same card twice) are skipped;
+        # visually identical but different files stay for Find duplicates
+        file_hash = _sha1(src)
+        with db.connect() as conn:
+            dup = conn.execute("SELECT id FROM photos WHERE project_id=? AND file_hash=? LIMIT 1",
+                               (pid, file_hash)).fetchone()
+        if dup:
+            cleanup()
+            return {"filename": filename, "ok": False, "skipped": True, "error": "Identical file already imported"}
+        uid = uuid.uuid4().hex[:12]
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.splitext(filename)[0])[:80]
+        analysis_source = src
+        if raw_mod.is_raw(filename):
+            preview_bytes = raw_mod.extract_embedded_jpeg(src)
+            if not preview_bytes:
+                cleanup()
+                return {"filename": filename, "ok": False,
+                        "error": "RAW has no usable embedded JPEG preview. Export a JPEG next to it"}
+            preview_dir = os.path.join(db.PREVIEW_DIR, str(pid))
+            os.makedirs(preview_dir, exist_ok=True)
+            preview_path = os.path.join(preview_dir, f"{safe}_{uid}.jpg")
+            try:
+                with Image.open(io.BytesIO(preview_bytes)) as pim:
+                    ImageOps.exif_transpose(pim).convert("RGB").save(preview_path, "JPEG", quality=92)
+            except Exception:
+                with open(preview_path, "wb") as pf:
+                    pf.write(preview_bytes)
+            analysis_source = preview_path
+        thumb_path = os.path.join(thumb_dir, f"{safe}_{uid}.jpg")
+        info = analysis.analyze_image(analysis_source, thumb_out=thumb_path)
+        if not os.path.exists(thumb_path):
+            thumb_path = None
+        body = info.get("camera_body") or ""
+        taken_at = info["taken_at"]
+        with db.connect() as conn:
+            off = conn.execute("SELECT offset_seconds FROM camera_offsets WHERE project_id=? AND camera_body=?",
+                               (pid, body)).fetchone()
+            if off and off["offset_seconds"] and taken_at:
+                taken_at = _shift_iso(taken_at, off["offset_seconds"])
+            stored = (os.path.relpath(src, db.DATA_DIR).replace(os.sep, "/") if owned
+                      else os.path.abspath(src))
+            rel_thumb = os.path.relpath(thumb_path, db.DATA_DIR).replace(os.sep, "/") if thumb_path else None
+            rel_preview = os.path.relpath(preview_path, db.DATA_DIR).replace(os.sep, "/") if preview_path else ""
+            cur = conn.execute(
+                """INSERT INTO photos(project_id, filename, path, thumb_path, width, height, taken_at, uploaded_at,
+                                      scene, scene_confidence, sharpness, exposure, contrast, brightness,
+                                      faces, smiling_faces, quality, phash, tags, palette, camera_info, file_hash,
+                                      preview_path, camera_body, closed_eyes, in_place)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (pid, filename, stored, rel_thumb, info["width"], info["height"], taken_at, db.now_iso(),
+                 info["scene"], info["scene_confidence"], info["sharpness"], info["exposure"],
+                 info["contrast"], info["brightness"], info["faces"], info["smiling_faces"],
+                 info["quality"], info["phash"], json.dumps(info["tags"]), json.dumps(info["palette"]),
+                 info.get("camera_info") or "", file_hash, rel_preview, body,
+                 info.get("closed_eyes", 0), 0 if owned else 1),
+            )
+        return {"filename": filename, "ok": True, "id": cur.lastrowid,
+                "quality": info["quality"], "scene": info["scene"]}
+    except Exception as e:
+        cleanup()
+        msg = str(e)[:200]
+        if "UNIQUE constraint failed: photos.path" in msg:
+            msg = "This file is already in another wedding"
+        return {"filename": filename, "ok": False, "error": msg}
+
+
 @app.post("/api/projects/{pid}/upload")
 def upload_photos(pid: int, files: List[UploadFile] = File(...)):
     with db.connect() as conn:
         project_or_404(conn, pid)
     dest_dir = os.path.join(db.UPLOAD_DIR, str(pid))
-    thumb_dir = os.path.join(db.THUMB_DIR, str(pid))
     os.makedirs(dest_dir, exist_ok=True)
-    os.makedirs(thumb_dir, exist_ok=True)
-
     results = []
     for f in files:
         if not valid_image_ext(f.filename):
             results.append({"filename": f.filename, "ok": False, "error": "Unsupported file type"})
             continue
-        dest = None
-        thumb_path = None
-        preview_path = None
+        ext = os.path.splitext(f.filename)[1].lower()
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.splitext(f.filename)[0])[:80]
+        dest = os.path.join(dest_dir, f"{safe}_{uuid.uuid4().hex[:12]}{ext}")
         try:
-            ext = os.path.splitext(f.filename)[1].lower()
-            is_raw_file = raw_mod.is_raw(f.filename)
-            uid = uuid.uuid4().hex[:12]
-            safe = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.splitext(f.filename)[0])[:80]
-            dest = os.path.join(dest_dir, f"{safe}_{uid}{ext}")
             with open(dest, "wb") as out:
                 shutil.copyfileobj(f.file, out)
-            # byte-identical re-imports (e.g. dropping the same card twice) get skipped;
-            # visually-identical-but-different files stay for manual Find Duplicates review
-            with open(dest, "rb") as fh:
-                file_hash = hashlib.sha1(fh.read()).hexdigest()
-            with db.connect() as conn:
-                dup = conn.execute(
-                    "SELECT id FROM photos WHERE project_id=? AND file_hash=? LIMIT 1",
-                    (pid, file_hash)).fetchone()
-            if dup:
-                try:
-                    os.remove(dest)
-                except OSError:
-                    pass
-                results.append({"filename": f.filename, "ok": False, "skipped": True,
-                                "error": "Identical file already imported"})
-                continue
-            analysis_source = dest
-            if is_raw_file:
-                preview_bytes = raw_mod.extract_embedded_jpeg(dest)
-                if not preview_bytes:
-                    try:
-                        os.remove(dest)
-                    except OSError:
-                        pass
-                    results.append({"filename": f.filename, "ok": False,
-                                    "error": "RAW has no usable embedded JPEG preview — export a JPEG alongside it"})
-                    continue
-                preview_dir = os.path.join(db.PREVIEW_DIR, str(pid))
-                os.makedirs(preview_dir, exist_ok=True)
-                preview_path = os.path.join(preview_dir, f"{safe}_{uid}.jpg")
-                try:
-                    with Image.open(io.BytesIO(preview_bytes)) as pim:
-                        ImageOps.exif_transpose(pim).convert("RGB").save(preview_path, "JPEG", quality=92)
-                except Exception:
-                    with open(preview_path, "wb") as pf:
-                        pf.write(preview_bytes)
-                analysis_source = preview_path
-            thumb_path = os.path.join(thumb_dir, f"{safe}_{uid}.jpg")
-            try:
-                info = analysis.analyze_image(analysis_source, thumb_out=thumb_path)
-            except Exception:
-                for orphan in (dest, thumb_path, preview_path):
-                    try:
-                        os.remove(orphan)
-                    except (OSError, TypeError):
-                        pass
-                raise
-            if not os.path.exists(thumb_path):
-                thumb_path = None
-            rel_dest = os.path.relpath(dest, db.DATA_DIR).replace(os.sep, "/")
-            rel_thumb = os.path.relpath(thumb_path, db.DATA_DIR).replace(os.sep, "/") if thumb_path else None
-            rel_preview = os.path.relpath(preview_path, db.DATA_DIR).replace(os.sep, "/") if preview_path else ""
-            with db.connect() as conn:
-                cur = conn.execute(
-                    """INSERT INTO photos(project_id, filename, path, thumb_path, width, height, taken_at, uploaded_at,
-                                          scene, scene_confidence, sharpness, exposure, contrast, brightness,
-                                          faces, smiling_faces, quality, phash, tags, palette, camera_info, file_hash,
-                                          preview_path)
-                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    (pid, f.filename, rel_dest, rel_thumb, info["width"], info["height"], info["taken_at"], db.now_iso(),
-                     info["scene"], info["scene_confidence"], info["sharpness"], info["exposure"],
-                     info["contrast"], info["brightness"], info["faces"], info["smiling_faces"],
-                     info["quality"], info["phash"], json.dumps(info["tags"]), json.dumps(info["palette"]),
-                     info.get("camera_info") or "", file_hash, rel_preview),
-                )
-                photo_id = cur.lastrowid
-            results.append({"filename": f.filename, "ok": True, "id": photo_id,
-                            "quality": info["quality"], "scene": info["scene"]})
         except Exception as e:
-            for orphan in (dest, thumb_path, preview_path):
-                if orphan and os.path.exists(orphan):
-                    try:
-                        os.remove(orphan)
-                    except OSError:
-                        pass
+            if os.path.exists(dest):
+                os.remove(dest)
             results.append({"filename": f.filename, "ok": False, "error": str(e)[:200]})
+            continue
+        results.append(_ingest_file(pid, dest, f.filename, owned=True))
     with db.connect() as conn:
         bursts = regroup_bursts(conn, pid)
     return {"uploaded": sum(1 for r in results if r["ok"]), "results": results, "burst_groups": bursts}
+
+
+def _folder_images(folder: str) -> list:
+    out = []
+    for root, dirs, names in os.walk(folder):
+        dirs.sort()
+        out += [os.path.join(root, n) for n in sorted(names) if valid_image_ext(n)]
+    return out
+
+
+@app.post("/api/projects/{pid}/import-folder")
+def import_folder(pid: int, payload: dict = Body(...)):
+    """Read a folder (and its subfolders) in place: no copy of the photos."""
+    folder = os.path.expanduser(str(payload.get("path") or "").strip().strip('"'))
+    with db.connect() as conn:
+        project_or_404(conn, pid)
+    if not folder or not os.path.isdir(folder):
+        raise HTTPException(400, "Folder not found. Paste the full path, for example D:\\Weddings\\Sharma")
+    files = _folder_images(folder)
+    if not files:
+        raise HTTPException(400, "No photos in that folder")
+
+    def work(job):
+        job["total"] = len(files)
+        ok = skipped = failed = 0
+        errors = []
+        for path in files:
+            r = _ingest_file(pid, path, os.path.basename(path), owned=False)
+            if r["ok"]:
+                ok += 1
+            elif r.get("skipped"):
+                skipped += 1
+            else:
+                failed += 1
+                errors.append(f"{r['filename']}: {r['error']}")
+            job["done"] += 1
+        with db.connect() as conn:
+            regroup_bursts(conn, pid)
+        job["message"] = f"{ok} added, {skipped} already here, {failed} failed"
+        return {"added": ok, "skipped": skipped, "failed": failed, "errors": errors[:50]}
+
+    return jobs.start("import", pid, work)
+
+
+# ---------- camera clocks ----------
+
+@app.get("/api/projects/{pid}/cameras")
+def list_cameras(pid: int):
+    """Each camera body in the wedding with its photo count, time range and clock offset."""
+    with db.connect() as conn:
+        project_or_404(conn, pid)
+        rows = conn.execute(
+            "SELECT p.camera_body AS body, COUNT(*) AS photos, MIN(p.taken_at) AS first, MAX(p.taken_at) AS last, "
+            "COALESCE(o.offset_seconds, 0) AS offset_seconds FROM photos p "
+            "LEFT JOIN camera_offsets o ON o.project_id=p.project_id AND o.camera_body=p.camera_body "
+            "WHERE p.project_id=? GROUP BY p.camera_body ORDER BY photos DESC", (pid,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.put("/api/projects/{pid}/cameras")
+def set_camera_offset(pid: int, payload: dict = Body(...)):
+    """Set one camera's clock offset. Photos already in the wedding move by the change,
+    and later imports from that camera get the same offset."""
+    body = str(payload.get("camera_body") or "")
+    try:
+        new = int(payload.get("offset_seconds") or 0)
+    except (TypeError, ValueError):
+        raise HTTPException(400, "offset_seconds must be a whole number")
+    if abs(new) > 7 * 86400:
+        raise HTTPException(400, "Offset is more than 7 days. Check the camera's date setting")
+    with db.connect() as conn:
+        project_or_404(conn, pid)
+        old = conn.execute("SELECT offset_seconds FROM camera_offsets WHERE project_id=? AND camera_body=?",
+                           (pid, body)).fetchone()
+        delta = new - (old["offset_seconds"] if old else 0)
+        if delta:
+            for r in conn.execute("SELECT id, taken_at FROM photos WHERE project_id=? AND camera_body=? "
+                                  "AND taken_at IS NOT NULL", (pid, body)).fetchall():
+                conn.execute("UPDATE photos SET taken_at=? WHERE id=?", (_shift_iso(r["taken_at"], delta), r["id"]))
+        conn.execute("INSERT INTO camera_offsets(project_id, camera_body, offset_seconds) VALUES(?,?,?) "
+                     "ON CONFLICT(project_id, camera_body) DO UPDATE SET offset_seconds=excluded.offset_seconds",
+                     (pid, body, new))
+        bursts = regroup_bursts(conn, pid)
+    return {"camera_body": body, "offset_seconds": new, "moved_by": delta, "burst_groups": bursts}
+
+
+# ---------- background jobs ----------
+
+@app.get("/api/projects/{pid}/jobs")
+def project_jobs(pid: int):
+    return jobs.for_project(pid)
+
+
+@app.get("/api/jobs/{job_id}")
+def job_status(job_id: str):
+    j = jobs.get(job_id)
+    if not j:
+        raise HTTPException(404, "Job not found. The app may have restarted; start it again")
+    return j
+
+
+@app.post("/api/projects/{pid}/jobs/faces")
+def start_face_job(pid: int, payload: dict = Body(default={})):
+    """Face scan in the background, in batches, until every photo is scanned."""
+    if not faces_mod.models_available():
+        raise HTTPException(400, "Face models not found. Run scripts/download_models.py first.")
+    force = bool(payload.get("force"))
+    with db.connect() as conn:
+        project_or_404(conn, pid)
+
+    def work(job):
+        first = True
+        while True:
+            r = persons_scan(pid, {"limit": 25, "force": force and first})
+            if first:
+                job["total"] = r["processed"] + r["remaining"]
+                first = False
+            job["done"] += r["processed"]
+            if r["remaining"] == 0 or r["processed"] == 0:
+                job["message"] = f"{r['people'] or 0} people found"
+                return r
+
+    return jobs.start("faces", pid, work)
+
+
+@app.post("/api/projects/{pid}/jobs/eyes")
+def start_eye_job(pid: int):
+    """Closed-eye check for photos imported before the check existed."""
+    with db.connect() as conn:
+        project_or_404(conn, pid)
+        rows = conn.execute("SELECT id, faces, path, preview_path, tags, quality FROM photos "
+                            "WHERE project_id=? AND closed_eyes IS NULL", (pid,)).fetchall()
+
+    def work(job):
+        job["total"] = len(rows)
+        flagged = 0
+        for r in rows:
+            n = 0
+            if r["faces"]:
+                try:
+                    n = analysis.check_closed_eyes(photo_display_path(r))
+                except Exception:
+                    n = 0
+            with db.connect() as conn:
+                if n:
+                    flagged += 1
+                    tags = sorted(set(json.loads(r["tags"] or "[]")) | {"eyes closed"})
+                    conn.execute("UPDATE photos SET closed_eyes=?, tags=?, quality=MAX(0, quality-10) WHERE id=?",
+                                 (n, json.dumps(tags), r["id"]))
+                else:
+                    conn.execute("UPDATE photos SET closed_eyes=0 WHERE id=?", (r["id"],))
+            job["done"] += 1
+        job["message"] = f"{flagged} photos with closed eyes"
+        return {"checked": len(rows), "flagged": flagged}
+
+    return jobs.start("eyes", pid, work)
 
 
 @app.get("/api/projects/{pid}/photos")
@@ -412,7 +593,9 @@ def _photo_response(row, full: bool = False):
         path = db.resolve_path(row["thumb_path"] or row["path"])
     else:
         path = photo_display_path(row)
-    if not path or not safe_under(path, db.DATA_DIR) or not os.path.exists(path):
+    # in-place originals live outside data/; their path comes from our own DB row, never from the request
+    allowed = safe_under(path, db.DATA_DIR) or (row["in_place"] and os.path.isabs(path or ""))
+    if not path or not allowed or not os.path.exists(path):
         raise HTTPException(404, "File missing on disk")
     mt = "image/jpeg" if path.lower().endswith((".jpg", ".jpeg")) else None
     cache = "public, max-age=86400" if not full else "public, max-age=3600"
@@ -830,13 +1013,17 @@ def _album_cover(conn, album_id: int):
     album = conn.execute("SELECT * FROM albums WHERE id=?", (album_id,)).fetchone()
     project = conn.execute("SELECT * FROM projects WHERE id=?", (album["project_id"],)).fetchone()
     first = conn.execute(
-        "SELECT p.path FROM album_photos ap JOIN photos p ON p.id=ap.photo_id WHERE ap.album_id=? ORDER BY ap.sort_order LIMIT 1",
+        "SELECT p.path, p.preview_path FROM album_photos ap JOIN photos p ON p.id=ap.photo_id WHERE ap.album_id=? ORDER BY ap.sort_order LIMIT 1",
         (album_id,)).fetchone()
-    return dict(project), (db.resolve_path(first["path"]) if first else None)
+    return dict(project), (photo_display_path(first) if first else None)
 
 
 @app.get("/api/albums/{album_id}/export.pdf")
-def export_pdf(album_id: int):
+def export_pdf(album_id: int, dpi: int = Query(default=150), layout: str = Query(default="grid")):
+    if dpi not in (150, 300):
+        raise HTTPException(400, "dpi must be 150 (proof) or 300 (print)")
+    if layout not in export_mod.LAYOUTS:
+        raise HTTPException(400, f"layout must be one of {', '.join(export_mod.LAYOUTS)}")
     settings = db.get_settings()
     with db.connect() as conn:
         album = conn.execute("SELECT * FROM albums WHERE id=?", (album_id,)).fetchone()
@@ -850,10 +1037,11 @@ def export_pdf(album_id: int):
              "venue": project["venue"] or "",
              "photographer": project["photographer"] or settings.get("photographer", ""),
              "cover_photo": cover_photo}
-    pdf = export_mod.build_pdf(cover, sections, settings.get("watermark", ""))
+    pdf = export_mod.build_pdf(cover, sections, settings.get("watermark", ""), dpi=dpi, layout=layout)
     filename = re.sub(r"[^A-Za-z0-9]+", "_", project["name"]).strip("_") or "album"
+    suffix = "_print" if dpi == 300 else ""
     return Response(pdf, media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="{filename}_album.pdf"'})
+                    headers={"Content-Disposition": f'attachment; filename="{filename}_album{suffix}.pdf"'})
 
 
 @app.get("/api/albums/{album_id}/share.html")
@@ -927,6 +1115,48 @@ def export_xmp(pid: int):
     filename = re.sub(r"[^A-Za-z0-9]+", "_", project["name"]).strip("_") or "project"
     return Response(buf.getvalue(), media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{filename}_lightroom_xmp.zip"'})
+
+
+@app.get("/api/projects/{pid}/backup.zip")
+def backup_project(pid: int):
+    import tempfile
+    with db.connect() as conn:
+        project = project_or_404(conn, pid)
+    tmp = tempfile.NamedTemporaryFile(prefix="shaadilens_backup_", suffix=".zip", delete=False)
+    tmp.close()
+    summary = backup_mod.export_project(pid, tmp.name)
+    filename = re.sub(r"[^A-Za-z0-9]+", "_", project["name"]).strip("_") or "wedding"
+
+    def cleanup():
+        try:
+            os.remove(tmp.name)
+        except OSError:
+            pass
+
+    return FileResponse(tmp.name, media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{filename}_backup.zip"',
+                                 "X-Missing-Files": str(summary["missing"])},
+                        background=BackgroundTask(cleanup))
+
+
+@app.post("/api/restore")
+def restore_project(file: UploadFile = File(...)):
+    import tempfile
+    tmp = tempfile.NamedTemporaryFile(prefix="shaadilens_restore_", suffix=".zip", delete=False)
+    try:
+        shutil.copyfileobj(file.file, tmp)
+        tmp.close()
+        return backup_mod.restore_project(tmp.name)
+    except FileExistsError as e:
+        raise HTTPException(409, str(e))
+    except (ValueError, zipfile.BadZipFile) as e:
+        raise HTTPException(400, str(e) if isinstance(e, ValueError) else "This file is not a ZIP backup")
+    finally:
+        tmp.close()
+        try:
+            os.remove(tmp.name)
+        except OSError:
+            pass
 
 
 @app.post("/api/projects/{pid}/import-selections")
