@@ -3,474 +3,413 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShaadiLens: cull an Indian wedding on your own PC</title>
-<meta name="description" content="Free Windows app for Indian wedding photographers. Sorts frames by ceremony, flags blur and closed eyes, and exports a 300 dpi album. Photos never leave your PC.">
+<title>ShaadiLens: cull a whole wedding on your own PC</title>
+<meta name="description" content="Free Windows app for wedding photographers. Sorts frames by ceremony, flags blur, blinks and duplicates, and exports a 300 dpi album. Your photos never leave your PC.">
 <meta property="og:title" content="ShaadiLens">
-<meta property="og:description" content="From 3,000 frames to the wedding album, on your own PC. Free for Windows.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d211c'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1.5' fill='%2386c79a'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1.5' fill='%23807a73'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1.5' fill='%23807a73'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1.5' fill='%23807a73'/%3E%3C/svg%3E">
+<meta property="og:description" content="Cull a whole wedding on your own PC, then send the couple their album. Free for Windows.">
+<meta name="theme-color" content="#f2be1a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b2823" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23161514'/%3E%3Crect x='3' y='3' width='26' height='26' rx='3' fill='none' stroke='%23f2be1a' stroke-width='1.5'/%3E%3Crect x='8' y='8' width='7' height='7' fill='%232f9a5c'/%3E%3Crect x='17' y='8' width='7' height='7' fill='%23f4efe3'/%3E%3Crect x='8' y='17' width='7' height='7' fill='%23f4efe3'/%3E%3Crect x='17' y='17' width='7' height='7' fill='%23c22a1a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bungee-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   try { const t = localStorage.getItem('sl-site-theme'); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
 </script>
 <style>
-  /* "Wedding night": maroon-black or ivory paper, marigold for action, rani pink for emphasis.
-     Signature: the marigold toran along the top and the contact sheet that culls itself. */
+  @font-face { font-family: "Bungee"; font-weight: 400; font-display: swap; src: url("fonts/bungee-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  @font-face { font-family: "Bungee"; font-weight: 400; font-display: swap; src: url("fonts/bungee-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+  @font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("fonts/barlow-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  @font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("fonts/barlow-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+  @font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("fonts/barlow-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  @font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("fonts/barlow-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+  @font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("fonts/barlow-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  @font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("fonts/barlow-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+
+  /* Enamel paints. Boards keep their paint day and night; only the wall changes. */
   :root {
-    --bg: #fbf6ee; --bg-2: #f4eadb; --surface: #fffdf9; --line: rgba(74, 28, 24, 0.12);
-    --text: #2a1412; --text-2: #5e4a44; --text-3: #8f7b73;
-    --mark: #b3175a; --gold: #c97a10; --leaf: #2f6b45;
-    --btn: #f0a23a; --btn-hover: #f6b354; --btn-ink: #2a1406;
-    --shadow: 0 30px 80px rgba(74, 28, 24, 0.18);
-    --display: "Sitka Heading", "Sitka Display", Sitka, Georgia, "Times New Roman", serif;
-    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --black: #161514;
+    --white: #f4efe3;
+    --yellow: #f2be1a;
+    --yellow-hi: #f7cd45;
+    --red: #c22a1a;
+    --green: #2f9a5c;
+    --green-ink: #1f6e40;
+    --blue: #1f3a8f;
+    --white-2: #5a554d;   /* secondary text on white enamel */
+    --black-2: #c9c2b3;   /* secondary text on black enamel */
+
+    --wall: var(--yellow);
+    --on-wall: var(--black);
+    --on-wall-2: #3d3410;
+    --rail: var(--black);
+    --keyline-on-black: var(--yellow);
+
+    --sign: "Bungee", "Barlow", system-ui, sans-serif;
+    --read: "Barlow", "Segoe UI", system-ui, sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
     color-scheme: light;
   }
-  :root[data-theme="dark"] {
-    --bg: #140f0e; --bg-2: #1c1514; --surface: #221a18; --line: rgba(255, 236, 220, 0.1);
-    --text: #f6ede4; --text-2: #cdbfb3; --text-3: #9a8b80;
-    --mark: #f2679a; --gold: #f4a63a; --leaf: #8fcf9f;
-    --btn: #f4a63a; --btn-hover: #f8b95f; --btn-ink: #1a1006;
-    --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
-    color-scheme: dark;
-  }
+  :root[data-theme="dark"] { --wall: #2b2823; --on-wall: var(--white); --on-wall-2: var(--black-2); --rail: var(--yellow); color-scheme: dark; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #140f0e; --bg-2: #1c1514; --surface: #221a18; --line: rgba(255, 236, 220, 0.1);
-      --text: #f6ede4; --text-2: #cdbfb3; --text-3: #9a8b80;
-      --mark: #f2679a; --gold: #f4a63a; --leaf: #8fcf9f;
-      --btn: #f4a63a; --btn-hover: #f8b95f; --btn-ink: #1a1006;
-      --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
-      color-scheme: dark;
-    }
+    :root:not([data-theme="light"]) { --wall: #2b2823; --on-wall: var(--white); --on-wall-2: var(--black-2); --rail: var(--yellow); color-scheme: dark; }
   }
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  a { color: inherit; }
-  .wrap { width: min(1160px, 100% - 48px); margin: 0 auto; }
-  h1, h2, h3 { font-family: var(--display); font-weight: 600; font-variant-numeric: lining-nums; line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
-  em { font-style: italic; color: var(--mark); }
-  .num { font-variant-numeric: lining-nums tabular-nums; }
+  body { margin: 0; background: var(--wall); color: var(--on-wall); font: 400 18px/1.6 var(--read); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background 300ms; }
+  ::selection { background: var(--red); color: var(--white); }
+  a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--on-wall); outline-offset: 3px; }
+  .enamel :focus-visible { outline-color: var(--fg); }
+  html { scrollbar-color: var(--on-wall) var(--wall); }
+  h1, h2, h3 { margin: 0; font-weight: 400; }
 
-  /* toran: a garland of marigolds and mango leaves */
-  .toran { height: 34px; position: relative; overflow: hidden; }
-  .toran::before {
-    content: ""; position: absolute; inset: 0 0 auto 0; height: 22px;
+  .wall { width: min(1180px, 100% - 40px); margin: 0 auto; position: relative; }
+
+  /* The painted rail that carries the eye from board to board */
+  .boards { position: relative; padding-left: 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px; padding-bottom: 72px; }
+  .boards::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 8px; background: var(--rail); border-radius: 4px; transform-origin: top; transform: scaleY(var(--paint, 1)); }
+  .board { position: relative; }
+  .board::before { /* the bracket that holds each board on the rail */
+    content: ""; position: absolute; left: -32px; top: 48px; width: 32px; height: 8px; background: var(--rail);
+    transform-origin: left; transition: transform 500ms var(--ease);
+  }
+  .painting .board:not(.hung)::before { transform: scaleX(0); }
+
+  /* An enamel board: flat paint, a painted keyline inset, four screws. No shadows: depth is overlap. */
+  .enamel { --bg: var(--white); --fg: var(--black); --fg-2: var(--white-2); --key: var(--black);
+    background: var(--bg); color: var(--fg); border-radius: 10px; position: relative; padding: clamp(28px, 4vw, 56px);
+    box-shadow: inset 0 0 0 10px var(--bg), inset 0 0 0 13px var(--key); }
+  .enamel::after { /* screws */
+    content: ""; position: absolute; inset: 18px; pointer-events: none;
     background:
-      radial-gradient(circle at 12px 11px, #f4a63a 0 8px, #e98a15 8px 10px, transparent 10.5px) 0 0 / 24px 22px repeat-x;
+      radial-gradient(circle, var(--key) 0 3px, transparent 3.5px) top left / 8px 8px no-repeat,
+      radial-gradient(circle, var(--key) 0 3px, transparent 3.5px) top right / 8px 8px no-repeat,
+      radial-gradient(circle, var(--key) 0 3px, transparent 3.5px) bottom left / 8px 8px no-repeat,
+      radial-gradient(circle, var(--key) 0 3px, transparent 3.5px) bottom right / 8px 8px no-repeat;
   }
-  .toran::after {
-    content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 16px;
-    background: radial-gradient(ellipse 5px 9px at 12px 4px, #3f7d3a 0 100%, transparent 100%) 0 0 / 48px 16px repeat-x;
-    transform-origin: top; animation: sway 6s ease-in-out infinite alternate;
-  }
-  @keyframes sway { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+  .e-black { --bg: var(--black); --fg: var(--white); --fg-2: var(--black-2); --key: var(--yellow); }
+  .e-red { --bg: var(--red); --fg: var(--white); --fg-2: #ffe1d6; --key: var(--white); }
+  .e-blue { --bg: var(--blue); --fg: var(--white); --fg-2: #d3dcf7; --key: var(--yellow); }
+  .e-green { --bg: var(--green-ink); --fg: var(--white); --fg-2: #d6f0df; --key: var(--white); }
+  .muted { color: var(--fg-2); }
 
-  header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; gap: 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; font: 600 20px var(--display); text-decoration: none; }
-  .brand svg { width: 26px; height: 26px; }
-  nav { display: flex; gap: 28px; font-size: 14px; color: var(--text-2); align-items: center; }
+  /* Sign lettering: Bungee with a painted drop line */
+  .lettering { font-family: var(--sign); line-height: 0.98; letter-spacing: 0; text-wrap: balance; }
+  .drop { text-shadow: 0.06em 0.06em 0 var(--drop, var(--red)); }
+  .board-title { font-size: clamp(30px, 4.4vw, 54px); margin-bottom: 32px; max-width: 18ch; }
+
+  /* header strip */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0 28px; }
+  .plate { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 12px; background: var(--black); color: var(--white); border-radius: 8px; text-decoration: none; font: 400 18px var(--sign); box-shadow: inset 0 0 0 3px var(--black), inset 0 0 0 5px var(--yellow); }
+  .plate svg { width: 26px; height: 26px; }
+  nav { display: flex; align-items: center; gap: 24px; font-weight: 700; font-size: 16px; }
   nav a { text-decoration: none; }
-  nav a:hover { color: var(--text); }
-  .theme-btn { border: 1px solid var(--line); background: transparent; color: var(--text-2); border-radius: 999px; padding: 6px 12px; font: 500 13px var(--ui); cursor: pointer; }
-  .theme-btn:hover { color: var(--text); border-color: var(--text-3); }
+  nav a:hover { text-decoration: underline; }
+  .theme-btn { font: 700 15px var(--read); color: var(--on-wall); background: transparent; border: 2px solid var(--on-wall); border-radius: 6px; padding: 8px 14px; cursor: pointer; min-height: 44px; }
+  .theme-btn:hover { background: var(--on-wall); color: var(--wall); }
 
-  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 8px; font: 600 16px var(--ui); text-decoration: none; transition: background 160ms, transform 160ms var(--ease); }
-  .btn-main { background: var(--btn); color: var(--btn-ink); box-shadow: 0 8px 24px rgba(240, 162, 58, 0.3); }
-  .btn-main:hover { background: var(--btn-hover); transform: translateY(-1px); }
-  .btn-main svg { width: 18px; height: 18px; }
-  .btn-quiet { border: 1px solid var(--line); color: var(--text); }
-  .btn-quiet:hover { border-color: var(--text-3); }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  /* the download plaque */
+  .plaque { display: inline-flex; align-items: center; gap: 12px; padding: 18px 30px; min-height: 60px; background: var(--yellow); color: var(--black); border-radius: 8px; text-decoration: none; font: 400 clamp(18px, 2vw, 22px) var(--sign); box-shadow: inset 0 0 0 4px var(--yellow), inset 0 0 0 6px var(--black); transition: background 180ms, transform 180ms var(--ease); }
+  .plaque:hover { background: var(--yellow-hi); transform: translateY(-2px); }
+  .plaque:active { transform: translateY(1px); }
+  .plaque svg { width: 22px; height: 22px; flex: none; }
+  .fine { font-size: 15px; }
 
-  /* hero */
-  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 56px 0 72px; }
-  .kicker { font: 600 13px var(--ui); color: var(--gold); letter-spacing: 0.02em; margin-bottom: 20px; display: flex; gap: 8px; align-items: center; }
-  .kicker::before { content: ""; width: 24px; height: 2px; background: currentColor; }
-  .hero h1 { font-size: clamp(42px, 6.2vw, 76px); }
-  .hero p { font-size: 19px; color: var(--text-2); margin: 24px 0 32px; max-width: 540px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .fine { font-size: 13px; color: var(--text-3); margin-top: 16px; }
+  /* first viewport: the main board, with the tag board pasted over its corner */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: end; }
+  .hero-board { grid-column: 1 / -1; grid-row: 1; padding-right: clamp(28px, 34vw, 440px); padding-bottom: clamp(40px, 5vw, 72px); }
+  .hero-name { font-size: clamp(54px, 10.5vw, 132px); color: var(--white); --drop: var(--red); margin-bottom: 28px; }
+  .hero-hook { font: 700 clamp(26px, 3vw, 36px)/1.15 var(--read); margin: 0 0 16px; max-width: 22ch; }
+  .hero-sub { margin: 0 0 32px; max-width: 46ch; color: var(--fg-2); font-size: 19px; }
+  .hero .fine { margin: 14px 0 0; color: var(--fg-2); }
 
-  /* the contact sheet that culls itself */
-  .app-mock { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; transform: perspective(1400px) rotateY(-6deg) rotateX(3deg); transition: transform 900ms var(--ease); }
-  .app-mock:hover { transform: none; }
-  .mock-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
-  .mock-bar b { font-family: var(--display); font-size: 15px; }
-  .mock-progress { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-  .mock-progress i { display: block; width: 90px; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
-  .mock-progress i::after { content: ""; display: block; height: 100%; width: var(--p, 0%); background: var(--leaf); transition: width 2.4s var(--ease); }
-  .sheet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px; }
-  .f { position: relative; aspect-ratio: 3 / 2; border-radius: 6px; overflow: hidden; background: var(--c); transition: opacity 500ms, filter 500ms, box-shadow 500ms; }
-  .f::before { /* soft light, so each field reads as a lit scene */
-    content: ""; position: absolute; inset: 0;
-    background: radial-gradient(circle at var(--x, 30%) var(--y, 35%), rgba(255, 240, 200, 0.55), transparent 45%);
-  }
-  .f .no { position: absolute; left: 6px; bottom: 4px; font: 500 10px var(--ui); color: rgba(255, 248, 240, 0.85); font-variant-numeric: tabular-nums; }
-  .f .tag { position: absolute; right: 5px; top: 5px; font: 600 9px var(--ui); padding: 2px 6px; border-radius: 99px; background: rgba(20, 12, 10, 0.7); color: #fff; opacity: 0; transform: scale(0.6); transition: opacity 300ms, transform 300ms var(--ease); }
-  .culling .f .tag { opacity: 1; transform: none; transition-delay: var(--d); }
-  .culling .f.keep { box-shadow: inset 0 0 0 3px #8fcf9f; transition-delay: var(--d); }
-  .f::after { content: ""; position: absolute; inset: 0; background: rgba(20, 12, 10, 0.68); opacity: 0; transition: opacity 500ms; transition-delay: var(--d); }
-  .culling .f.out::after { opacity: 1; }
-  .f.soft::before { backdrop-filter: blur(2px); }
-  .f .tag, .f .no { z-index: 1; }
-  .tag.k { background: #2f6b45; }
-  .tag.x { background: #b3332a; }
-  .tag.e { background: #b3175a; }
+  .tagboard { grid-column: 2; grid-row: 1; align-self: end; margin: 0 -12px -48px 0; padding: 32px 28px 28px; z-index: 1; }
+  .tagboard h2 { font: 400 26px var(--sign); margin-bottom: 4px; }
+  .tagboard .note { font-size: 14px; margin: 0 0 18px; }
+  .tags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; perspective: 900px; }
+  .tag { position: relative; aspect-ratio: 4 / 3; transform-style: preserve-3d; transition: transform 700ms var(--ease); transition-delay: calc(var(--i) * 140ms + 300ms); }
+  .tagboard.flipped .tag { transform: rotateY(180deg); }
+  .tag > span { position: absolute; inset: 0; border-radius: 6px; backface-visibility: hidden; display: grid; place-content: center; text-align: center; padding: 6px; }
+  .tag .front { background: var(--black); color: var(--white); }
+  .tag .front b { font: 400 18px var(--sign); display: block; }
+  .tag .front small { font-size: 12px; color: var(--black-2); }
+  .tag .back { transform: rotateY(180deg); color: var(--white); font: 400 15px var(--sign); }
+  .tag .back small { display: block; font: 500 12px var(--read); margin-top: 2px; }
+  .tag.keep .back { background: var(--green-ink); }
+  .tag.out .back { background: var(--red); }
+  .tally { display: flex; justify-content: space-between; margin-top: 16px; font-weight: 700; font-size: 15px; transition: opacity 400ms; }
+  .painting .tagboard:not(.flipped) .tally { opacity: 0; }
+  .tagboard.flipped .tally { transition-delay: 2.3s; }
+  .tally .k { color: var(--green-ink); }
+  .tally .x { color: var(--red); }
 
-  /* ceremony marquee */
-  .marquee { border-block: 1px solid var(--line); background: var(--bg-2); overflow: hidden; padding: 18px 0; }
-  .marquee-track { display: flex; gap: 48px; width: max-content; animation: slide 38s linear infinite; font: 500 italic clamp(22px, 3vw, 32px) var(--display); color: var(--text-2); }
-  .marquee-track span::after { content: "✿"; font-style: normal; color: var(--gold); margin-left: 48px; font-size: 0.7em; }
-  @keyframes slide { to { transform: translateX(-50%); } }
+  /* how it works: a real sequence, so the panels are numbered */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 3px solid var(--key); }
+  .step { padding: 28px 24px 8px 0; }
+  .step + .step { padding-left: 24px; border-left: 3px solid var(--key); }
+  .step .n { font: 400 44px/1 var(--sign); color: var(--fg); display: block; margin-bottom: 14px; }
+  .step h3 { font: 700 23px/1.2 var(--read); margin-bottom: 8px; }
+  .step p { margin: 0; color: var(--fg-2); font-size: 17px; }
 
-  section { padding: 112px 0 0; }
-  .eyebrow { font: 600 13px var(--ui); color: var(--mark); margin-bottom: 12px; }
-  .sec-title { font-size: clamp(32px, 4.6vw, 52px); max-width: 760px; }
-  .sec-lead { color: var(--text-2); font-size: 18px; max-width: 620px; margin: 16px 0 0; }
+  /* features: a painted price-list board, two columns of lines */
+  .menu { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+  .menu div { padding: 18px 0; border-bottom: 2px dashed rgba(22, 21, 20, 0.25); }
+  .menu h3 { font: 700 23px/1.25 var(--read); margin-bottom: 4px; }
+  .menu p { margin: 0; color: var(--fg-2); font-size: 17px; }
 
-  /* numbers */
-  .numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 112px; }
-  .numbers div { background: var(--surface); padding: 32px 24px; }
-  .numbers b { display: block; font: 600 clamp(40px, 5vw, 60px)/1 var(--display); color: var(--gold); font-variant-numeric: lining-nums tabular-nums; }
-  .numbers span { display: block; margin-top: 8px; color: var(--text-2); font-size: 15px; }
+  /* the green promise board, pasted over the red limits board beside it */
+  .pair { display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; }
+  .pair .e-green { grid-column: 1 / 2; grid-row: 1; z-index: 1; margin-right: -64px; }
+  .pair .limits { grid-column: 2 / 3; grid-row: 1; margin-top: 120px; padding-left: clamp(80px, 8vw, 110px); }
+  .privacy-title { font-size: clamp(32px, 4.6vw, 58px); --drop: var(--black); max-width: 14ch; margin-bottom: 28px; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .checks li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; font-size: 18px; }
+  .checks svg { width: 24px; height: 24px; margin-top: 3px; }
+  .limits h3 { font: 400 26px/1.1 var(--sign); margin-bottom: 16px; }
+  .limits p { margin: 0 0 12px; color: var(--fg-2); }
+  .limits p:last-child { margin-bottom: 0; }
 
-  /* steps with a line that fills as you scroll */
-  .steps { position: relative; margin-top: 56px; display: grid; gap: 48px; padding-left: 56px; }
-  .steps::before, .steps::after { content: ""; position: absolute; left: 15px; top: 8px; width: 2px; bottom: 8px; background: var(--line); }
-  .steps::after { background: linear-gradient(var(--gold), var(--mark)); bottom: auto; height: calc(var(--fill, 0) * (100% - 16px)); }
-  .step { position: relative; max-width: 640px; }
-  .step::before { content: attr(data-n); position: absolute; left: -56px; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--gold); font: 600 14px var(--ui); color: var(--gold); z-index: 1; }
-  .step h3 { font-size: 28px; margin-bottom: 8px; }
-  .step p { margin: 0; color: var(--text-2); font-size: 17px; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  .table-scroll { overflow-x: auto; }
+  th, td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 2px solid rgba(244, 239, 227, 0.18); vertical-align: top; }
+  th { font-weight: 700; color: var(--fg-2); font-size: 15px; }
+  tbody th { text-align: left; font-weight: 700; padding: 14px 16px 14px 0; border-bottom: 2px solid rgba(244, 239, 227, 0.18); vertical-align: top; color: var(--fg); font-size: 17px; }
+  tr.us td { color: var(--fg); font-weight: 700; }
+  tr.us th { color: var(--fg); }
+  .compare .fine { margin: 20px 0 0; }
 
-  /* spotlights */
-  .spot { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding-top: 96px; }
-  .spot:nth-of-type(even) .spot-art { order: -1; }
-  .spot h3 { font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 16px; }
-  .spot p { color: var(--text-2); font-size: 17px; margin: 0 0 12px; }
-  .spot-art { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 32px; box-shadow: var(--shadow); min-height: 280px; display: grid; place-items: center; }
+  .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .start .n { font: 400 40px/1 var(--sign); color: var(--fg); display: block; margin-bottom: 10px; }
+  .start h3 { font: 700 23px/1.25 var(--read); margin-bottom: 6px; }
+  .start p { margin: 0; color: var(--fg-2); font-size: 17px; }
+  kbd, code { font: 700 15px var(--read); background: rgba(22, 21, 20, 0.08); padding: 1px 6px; border-radius: 4px; }
+  .e-black kbd { background: var(--white); color: var(--black); }
 
-  .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
-  .face { aspect-ratio: 1; border-radius: 12px; background: var(--bg-2); display: grid; place-items: center; position: relative; }
-  .face svg { width: 60%; }
-  .face .tag { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 10px var(--ui); padding: 3px 8px; border-radius: 99px; background: var(--mark); color: #fff; opacity: 0; transition: opacity 400ms 900ms; }
-  .in .face .tag { opacity: 1; }
+  details { border-bottom: 2px solid rgba(22, 21, 20, 0.15); }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font: 700 20px/1.3 var(--read); min-height: 44px; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { width: 22px; height: 22px; flex: none; transition: transform 200ms var(--ease); color: var(--fg); }
+  details[open] summary svg { transform: rotate(45deg); }
+  details p { margin: 0 0 20px; color: var(--fg-2); max-width: 64ch; }
+  .faq { max-width: 860px; }
 
-  .clocks { width: 100%; display: grid; gap: 28px; font-size: 13px; color: var(--text-3); }
-  .lane b { display: block; color: var(--text); font-weight: 600; margin-bottom: 8px; font-size: 14px; }
-  .rail { position: relative; height: 34px; border-radius: 8px; background: var(--bg-2); }
-  .dot { position: absolute; top: 7px; width: 20px; height: 20px; border-radius: 4px; background: var(--c); }
-  .rail.shift .dots { position: absolute; inset: 0; transform: translateX(28%); transition: transform 1.6s var(--ease) 400ms; }
-  .in .rail.shift .dots { transform: none; }
-  .varmala { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--mark); left: 58%; }
-  .offset { display: inline-flex; gap: 8px; align-items: center; color: var(--text-2); }
-  .offset code { background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font: 600 13px var(--ui); color: var(--text); }
+  .final { text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end; }
+  .final-title { font-size: clamp(40px, 7vw, 92px); --drop: var(--red); color: var(--white); }
+  .final p { margin: 16px 0 0; color: var(--fg-2); }
+  .final .side { display: grid; gap: 12px; justify-items: start; }
+  .final .side a:not(.plaque) { font-size: 16px; }
 
-  .phone { width: 210px; border-radius: 28px; border: 8px solid var(--text); background: var(--bg); padding: 12px 10px; }
-  .phone h4 { margin: 0 0 8px; font: 600 13px var(--display); text-align: center; }
-  .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .pgrid div { aspect-ratio: 1; border-radius: 6px; background: var(--c); position: relative; }
-  .pgrid div::after { content: "♥"; position: absolute; right: 4px; bottom: 2px; color: #fff; font-size: 14px; opacity: 0; transform: scale(0.4); transition: opacity 300ms, transform 300ms var(--ease); transition-delay: var(--d); }
-  .in .pgrid div.love::after { opacity: 1; transform: none; color: #ff5c93; }
-  .phone .send { margin-top: 10px; text-align: center; font: 600 11px var(--ui); background: var(--btn); color: var(--btn-ink); border-radius: 6px; padding: 6px; }
+  .compare.narrow-left { margin-right: 12%; }
+  .start-board { margin-left: 18%; z-index: 1; margin-bottom: -112px; }
+  .faq-board { margin-right: 8%; }
+  .faq-board .enamel { padding-top: 160px; }
+  footer { padding: 8px 0 48px 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; font-size: 15px; color: var(--on-wall-2); }
 
-  /* feature frames */
-  .film { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .frame { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px; transition: transform 300ms var(--ease), border-color 300ms; }
-  .frame:hover { transform: translateY(-4px); border-color: var(--gold); }
-  .frame .no { font: 500 12px var(--ui); color: var(--gold); font-variant-numeric: tabular-nums; }
-  .frame h3 { font-size: 22px; margin: 10px 0 8px; }
-  .frame p { margin: 0; color: var(--text-2); font-size: 15px; }
 
-  /* privacy */
-  .vault { margin-top: 112px; border-radius: 24px; padding: 72px 56px; background: radial-gradient(circle at 85% 20%, rgba(240, 162, 58, 0.25), transparent 50%), radial-gradient(circle at 10% 90%, rgba(236, 79, 134, 0.18), transparent 50%), var(--bg-2); border: 1px solid var(--line); display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
-  .vault h2 { font-size: clamp(34px, 5vw, 60px); }
-  .vault ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-  .vault li { padding-left: 32px; position: relative; color: var(--text-2); }
-  .vault li::before { content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--leaf); -webkit-mask: radial-gradient(circle, #000 60%, transparent 62%); }
-
-  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface); }
-  .table-wrap { margin-top: 48px; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
-  th, td { text-align: left; padding: 16px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; color: var(--text-3); font-size: 13px; }
-  tr:last-child td { border-bottom: 0; }
-  td:first-child { font-weight: 600; }
-  tr.us td { background: rgba(240, 162, 58, 0.12); }
-  tr.us td:first-child { color: var(--gold); }
-
-  .start { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: g; }
-  .start div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px; counter-increment: g; }
-  .start div::before { content: counter(g); font: 600 44px/1 var(--display); color: var(--mark); display: block; margin-bottom: 12px; }
-  .start h3 { font-size: 22px; margin-bottom: 8px; }
-  .start p { margin: 0; color: var(--text-2); font-size: 15px; }
-  .start code { font: 600 13px var(--ui); background: var(--bg-2); padding: 1px 6px; border-radius: 4px; }
-
-  .faq { margin-top: 40px; max-width: 820px; }
-  details { border-bottom: 1px solid var(--line); padding: 20px 0; }
-  summary { cursor: pointer; font: 600 19px var(--display); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-  summary::after { content: "+"; color: var(--gold); font: 400 24px/1 var(--ui); transition: transform 200ms; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { color: var(--text-2); margin: 12px 0 0; }
-
-  .cta { margin-top: 112px; text-align: center; padding: 88px 24px; border-radius: 24px; background: linear-gradient(135deg, #5a0d1c, #2a0b10 60%, #140f0e); color: #f6ede4; display: grid; gap: 20px; justify-items: center; position: relative; overflow: hidden; }
-  .cta::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 22px; background: radial-gradient(circle at 12px 11px, #f4a63a 0 8px, #e98a15 8px 10px, transparent 10.5px) 0 0 / 24px 22px repeat-x; }
-  .cta h2 { font-size: clamp(34px, 5vw, 60px); }
-  .cta p { margin: 0; color: #cdbfb3; }
-  .cta .fine { color: #9a8b80; }
-  .cta .fine a { color: #f4a63a; }
-
-  footer { padding: 40px 0 56px; font-size: 13px; color: var(--text-3); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
-
-  /* scroll reveal */
-  .r { opacity: 0; transform: translateY(28px); transition: opacity 800ms var(--ease), transform 800ms var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
-  .r.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .r { opacity: 1; transform: none; }
-    .app-mock { transform: none; }
+    html { scroll-behavior: auto; }
+    .tag, .plaque { transition: none !important; }
   }
 
-  @media (max-width: 900px) {
-    .hero, .spot, .vault { grid-template-columns: 1fr; }
-    .spot:nth-of-type(even) .spot-art { order: 0; }
-    .app-mock { transform: none; }
-    .film, .start { grid-template-columns: 1fr 1fr; }
-    .numbers { grid-template-columns: 1fr 1fr; }
-    .vault { padding: 48px 28px; }
+  @media (max-width: 1020px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero-board { padding-right: clamp(28px, 4vw, 56px); padding-bottom: 96px; }
+    .tagboard { grid-column: 1; grid-row: 2; margin: -64px 0 0 auto; width: min(420px, calc(100% - 24px)); }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .step:nth-child(3) { padding-left: 0; border-left: 0; }
+    .step:nth-child(n+3) { border-top: 3px solid var(--key); margin-top: 8px; }
+    .pair { grid-template-columns: 1fr; }
+    .pair .e-green { margin-right: 0; grid-column: 1; }
+    .pair .limits { grid-column: 1; grid-row: 2; margin: -32px 0 0 32px; padding-left: clamp(28px, 4vw, 56px); padding-top: 72px; }
+    .final { grid-template-columns: 1fr; }
+    .compare.narrow-left, .faq-board { margin-right: 0; }
+    .start-board { margin-left: 32px; margin-bottom: -72px; }
+    .faq-board .enamel { padding-top: 112px; }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .boards { padding-left: 24px; gap: 56px; }
+    .boards::before { left: 4px; width: 6px; }
+    .board::before { left: -20px; width: 20px; height: 6px; }
+    footer { padding-left: 24px; }
     nav a { display: none; }
-    .film, .start { grid-template-columns: 1fr; }
-    .sheet { grid-template-columns: repeat(3, 1fr); }
-    .sheet .f:nth-child(n+10) { display: none; }
-    .hero { padding-top: 24px; }
-    section { padding-top: 80px; }
+    .menu { grid-template-columns: 1fr; }
+    table, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tbody tr { padding: 14px 0; border-bottom: 2px solid rgba(244, 239, 227, 0.18); }
+    tbody th { border: 0; padding: 0 0 6px; font-size: 19px; }
+    tbody td { border: 0; padding: 2px 0; display: grid; grid-template-columns: 130px 1fr; gap: 8px; }
+    tbody td::before { content: attr(data-label); color: var(--fg-2); font-size: 15px; }
+    .steps, .start { grid-template-columns: 1fr; }
+    .step, .step + .step { padding: 22px 0 6px; border-left: 0; }
+    .step + .step { border-top: 3px solid var(--key); }
+    .tagboard { margin-top: -56px; width: calc(100% - 12px); }
+    .pair .limits { margin-left: 16px; }
+    .plaque { width: 100%; justify-content: center; }
+    header { padding: 12px 0 16px; }
+    .hero-board { padding: 32px 24px 88px; }
+    .hero-name { font-size: 9vw; margin-bottom: 18px; }
+    .hero-hook { font-size: 24px; margin-bottom: 10px; }
+    .hero-sub { font-size: 16px; margin-bottom: 22px; }
   }
 </style>
 </head>
 <body>
-<div class="toran" aria-hidden="true"></div>
-<div class="wrap">
+<div class="wall">
   <header>
-    <a class="brand" href="#">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1d211c"/><rect x="7" y="7" width="8" height="8" rx="1.5" fill="#86c79a"/><rect x="17" y="7" width="8" height="8" rx="1.5" fill="#807a73"/><rect x="7" y="17" width="8" height="8" rx="1.5" fill="#807a73"/><rect x="17" y="17" width="8" height="8" rx="1.5" fill="#807a73"/></svg>
+    <a class="plate" href="#top" id="top" aria-label="ShaadiLens home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="3" fill="none" stroke="#f2be1a" stroke-width="1.5"/><rect x="8" y="8" width="7" height="7" fill="#2f9a5c"/><rect x="17" y="8" width="7" height="7" fill="#f4efe3"/><rect x="8" y="17" width="7" height="7" fill="#f4efe3"/><rect x="17" y="17" width="7" height="7" fill="#c22a1a"/></svg>
       ShaadiLens
     </a>
-    <nav>
+    <nav aria-label="Page">
       <a href="#how">How it works</a>
-      <a href="#features">Features</a>
+      <a href="#features">What it does</a>
       <a href="#start">Get started</a>
       <a href="https://github.com/AdityaGaur77/wedding-photos-project">GitHub</a>
       <button class="theme-btn" id="themeBtn" type="button">Theme: auto</button>
     </nav>
   </header>
 
-  <div class="hero">
-    <div>
-      <div class="kicker r">Free for Windows · for Indian wedding photographers</div>
-      <h1 class="r" style="--i:1">Three days of shaadi. <em>One app</em> to cull it.</h1>
-      <p class="r" style="--i:2">ShaadiLens reads every frame from haldi to vidaai, sorts them by ceremony, flags the blurry shots and the blinks, and keeps the best frame of each burst. You make the final calls, then send the couple their album. Your photos never leave your PC.</p>
-      <div class="actions r" style="--i:3">
-        <a class="btn btn-main" href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-Setup.exe">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 4h2v9.2l3.3-3.3 1.4 1.4L12 17l-5.7-5.7 1.4-1.4 3.3 3.3z M5 19h14v2H5z"/></svg>
+  <main class="boards">
+    <section class="board hero" aria-labelledby="hero-name">
+      <div class="enamel e-black hero-board">
+        <h1 class="lettering drop hero-name" id="hero-name">ShaadiLens</h1>
+        <p class="hero-hook">Cull a whole wedding on your own PC.</p>
+        <p class="hero-sub">ShaadiLens reads every frame from the haldi to the reception, sorts them by ceremony, and flags the blurry shots, the blinks and the duplicates. You make the final call, then send the couple their album.</p>
+        <a class="plaque" id="download" href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-Setup.exe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6z M4 19h16v2H4z"/></svg>
           Download for Windows
         </a>
-        <a class="btn btn-quiet" href="#how">See how it works</a>
+        <p class="fine">Free, with no account to make. It runs on 64-bit Windows 10 and 11, and the download is about 120 MB.</p>
       </div>
-      <div class="fine r" style="--i:4">Windows 10 and 11, 64-bit. About 120 MB. No account, no subscription.</div>
-    </div>
 
-    <div class="app-mock r" style="--i:2" id="mock" aria-label="Illustration: a contact sheet of wedding frames being culled, with keepers marked and rejects faded">
-      <div class="mock-bar">
-        <b>Aarav &amp; Meher</b>
-        <span class="mock-progress"><i id="mockBar"></i><span id="mockPct">0%</span> culled</span>
-      </div>
-      <div class="sheet">
-        <div class="f keep" style="--c:linear-gradient(160deg,#f7d046,#e98a15);--d:200ms"><span class="tag k">keep</span><span class="no">0012 haldi</span></div>
-        <div class="f out" style="--c:linear-gradient(160deg,#f2c541,#d97a12);--x:70%;--d:350ms"><span class="tag x">burst</span><span class="no">0013 haldi</span></div>
-        <div class="f keep" style="--c:linear-gradient(160deg,#5f8f3e,#23421f);--x:60%;--y:30%;--d:500ms"><span class="tag k">keep</span><span class="no">0241 mehendi</span></div>
-        <div class="f soft out" style="--c:linear-gradient(160deg,#6d9b47,#2c4a22);--d:650ms"><span class="tag x">blurry</span><span class="no">0242 mehendi</span></div>
-        <div class="f out" style="--c:linear-gradient(160deg,#6a3fb5,#e0467c);--x:45%;--d:800ms"><span class="tag e">eyes closed</span><span class="no">0588 sangeet</span></div>
-        <div class="f keep" style="--c:linear-gradient(160deg,#7a45c4,#ec4f86);--x:65%;--y:60%;--d:950ms"><span class="tag k">keep</span><span class="no">0590 sangeet</span></div>
-        <div class="f keep" style="--c:linear-gradient(160deg,#f2a93b,#b23a2a);--x:25%;--d:1100ms"><span class="tag k">keep</span><span class="no">1104 baraat</span></div>
-        <div class="f" style="--c:linear-gradient(160deg,#e99a35,#a33426);--x:75%"><span class="no">1107 baraat</span></div>
-        <div class="f keep" style="--c:radial-gradient(circle at 50% 75%,#ffcf6b,#d2541c 40%,#3a1410);--x:50%;--y:70%;--d:1250ms"><span class="tag k">keep</span><span class="no">1820 pheras</span></div>
-        <div class="f out" style="--c:radial-gradient(circle at 40% 70%,#ffc35a,#c24a18 42%,#341210);--d:1400ms"><span class="tag x">duplicate</span><span class="no">1821 pheras</span></div>
-        <div class="f keep" style="--c:linear-gradient(160deg,#c21f3a,#5a0d1c);--x:40%;--d:1550ms"><span class="tag k">keep</span><span class="no">2390 vidaai</span></div>
-        <div class="f" style="--c:linear-gradient(160deg,#1d2b5a,#0b1024);--x:70%;--y:25%"><span class="no">2846 reception</span></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="marquee" aria-label="Ceremonies ShaadiLens sorts by">
-  <div class="marquee-track">
-    <span>Roka</span><span>Haldi</span><span>Mehendi</span><span>Sangeet</span><span>Baraat</span><span>Varmala</span><span>Pheras</span><span>Nikah</span><span>Anand Karaj</span><span>Vidaai</span><span>Reception</span>
-    <span aria-hidden="true">Roka</span><span aria-hidden="true">Haldi</span><span aria-hidden="true">Mehendi</span><span aria-hidden="true">Sangeet</span><span aria-hidden="true">Baraat</span><span aria-hidden="true">Varmala</span><span aria-hidden="true">Pheras</span><span aria-hidden="true">Nikah</span><span aria-hidden="true">Anand Karaj</span><span aria-hidden="true">Vidaai</span><span aria-hidden="true">Reception</span>
-  </div>
-</div>
-
-<div class="wrap">
-  <div class="numbers">
-    <div class="r"><b class="num" data-count="0">0</b><span>photos uploaded to any server</span></div>
-    <div class="r" style="--i:1"><b class="num">₹<span data-count="0">0</span></b><span>to download and use</span></div>
-    <div class="r" style="--i:2"><b class="num" data-count="5">0</b><span>wedding traditions with ceremony templates</span></div>
-    <div class="r" style="--i:3"><b class="num" data-count="300">0</b><span>dpi album PDF, ready for the print lab</span></div>
-  </div>
-
-  <section id="how">
-    <div class="eyebrow r">How it works</div>
-    <h2 class="sec-title r" style="--i:1">From memory card to album in four steps.</h2>
-    <div class="steps" id="steps">
-      <div class="step r" data-n="1"><h3>Point it at the card</h3><p>Pick the folder on your drive or card. ShaadiLens reads the photos where they are, subfolders included, and never moves or changes them. A 50 GB wedding needs no extra space. RAW files and iPhone HEIC work.</p></div>
-      <div class="step r" data-n="2"><h3>Let it score</h3><p>Each frame gets a print score from 0 to 100 from its sharpness, exposure, contrast and faces. Bursts are grouped and the sharpest frame is marked. Near-duplicates are found for you. It keeps running if you close the browser tab.</p></div>
-      <div class="step r" data-n="3"><h3>Cull fast</h3><p>F to keep, X to reject, 1 to 5 to rate, Ctrl+Z to undo. Cull session shows the blurriest frames first. Or type "candid outdoor couple shots during mehendi" and the best matches come up first.</p></div>
-      <div class="step r" data-n="4"><h3>Deliver</h3><p>Export a 300 dpi album PDF for the lab, a gallery the couple picks favourites in, a ZIP with one folder per ceremony, or star ratings for Lightroom.</p></div>
-    </div>
-  </section>
-
-  <article class="spot">
-    <div class="r">
-      <div class="eyebrow">Closed eyes</div>
-      <h3>Catch the blink in the family photo before the album does.</h3>
-      <p>ShaadiLens looks at every face and flags the ones with shut eyes. Search "eyes closed" to see them all at once, then pick the frame from the same burst where everyone looked up.</p>
-      <p class="fine">It is a quick check, so sunglasses and side profiles can be flagged too. Treat the list as a place to look, not a reject pile.</p>
-    </div>
-    <div class="spot-art r" style="--i:1">
-      <div class="faces">
-        <div class="face"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="#e9b98f"/><circle cx="21" cy="26" r="3" fill="#2a1412"/><circle cx="39" cy="26" r="3" fill="#2a1412"/><path d="M20 39q10 8 20 0" stroke="#2a1412" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
-        <div class="face"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="#c98f66"/><path d="M17 27q4 3 8 0M35 27q4 3 8 0" stroke="#2a1412" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 40q8 5 16 0" stroke="#2a1412" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><span class="tag">eyes closed</span></div>
-        <div class="face"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="#a8704c"/><circle cx="21" cy="26" r="3" fill="#2a1412"/><circle cx="39" cy="26" r="3" fill="#2a1412"/><path d="M20 39q10 8 20 0" stroke="#2a1412" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
-      </div>
-    </div>
-  </article>
-
-  <article class="spot">
-    <div class="r">
-      <div class="eyebrow">Camera clocks</div>
-      <h3>Your second shooter's camera was 40 minutes behind. Fix it once.</h3>
-      <p>Find one moment both cameras shot, like the varmala. Enter how far off the second camera is. Every photo from that body moves into place on the timeline, and later imports from it move too.</p>
-    </div>
-    <div class="spot-art r" style="--i:1">
-      <div class="clocks">
-        <div class="lane"><b>Main camera</b>
-          <div class="rail"><div class="dots">
-            <span class="dot" style="left:8%;--c:#f2a93b"></span><span class="dot" style="left:24%;--c:#f2a93b"></span><span class="dot" style="left:40%;--c:#e0467c"></span><span class="dot" style="left:57%;--c:#c21f3a"></span><span class="dot" style="left:75%;--c:#c21f3a"></span>
-          </div><span class="varmala"></span></div>
+      <div class="enamel tagboard" id="tagboard" aria-label="Example: twelve frames from one wedding, each marked keep or reject">
+        <h2>Tonight's cull</h2>
+        <p class="note muted">Sample frames, for illustration</p>
+        <div class="tags">
+          <div class="tag keep" style="--i:0"><span class="front"><b>0012</b><small>haldi</small></span><span class="back">Keep<small>score 91</small></span></div>
+          <div class="tag out" style="--i:1"><span class="front"><b>0013</b><small>haldi</small></span><span class="back">Reject<small>weaker burst frame</small></span></div>
+          <div class="tag keep" style="--i:2"><span class="front"><b>0241</b><small>mehendi</small></span><span class="back">Keep<small>score 88</small></span></div>
+          <div class="tag out" style="--i:3"><span class="front"><b>0242</b><small>mehendi</small></span><span class="back">Blur<small>soft focus</small></span></div>
+          <div class="tag out" style="--i:4"><span class="front"><b>0588</b><small>sangeet</small></span><span class="back">Blink<small>eyes closed</small></span></div>
+          <div class="tag keep" style="--i:5"><span class="front"><b>0590</b><small>sangeet</small></span><span class="back">Keep<small>score 84</small></span></div>
+          <div class="tag keep" style="--i:6"><span class="front"><b>1104</b><small>baraat</small></span><span class="back">Keep<small>score 90</small></span></div>
+          <div class="tag keep" style="--i:7"><span class="front"><b>1820</b><small>pheras</small></span><span class="back">Keep<small>score 95</small></span></div>
+          <div class="tag out" style="--i:8"><span class="front"><b>1821</b><small>pheras</small></span><span class="back">Reject<small>near-duplicate</small></span></div>
         </div>
-        <div class="lane"><b>Second shooter</b>
-          <div class="rail shift"><div class="dots">
-            <span class="dot" style="left:15%;--c:#5f8f3e"></span><span class="dot" style="left:32%;--c:#e0467c"></span><span class="dot" style="left:57%;--c:#c21f3a"></span><span class="dot" style="left:82%;--c:#1d2b5a"></span>
-          </div><span class="varmala"></span></div>
-        </div>
-        <div class="offset">Clock is off by <code>-40</code> minutes</div>
+        <div class="tally"><span class="k">5 kept</span><span class="x">4 out</span></div>
       </div>
-    </div>
-  </article>
+    </section>
 
-  <article class="spot">
-    <div class="r">
-      <div class="eyebrow">Client proofing</div>
-      <h3>The couple picks favourites on their phone. You get the list back.</h3>
-      <p>Export one gallery file and send it over WhatsApp. The couple opens it, taps the photos they love, and sends you their picks. Import the list, and ShaadiLens marks those photos for you. No more screenshots of screenshots.</p>
-    </div>
-    <div class="spot-art r" style="--i:1">
-      <div class="phone">
-        <h4>Aarav &amp; Meher</h4>
-        <div class="pgrid">
-          <div class="love" style="--c:linear-gradient(160deg,#f7d046,#e98a15);--d:600ms"></div>
-          <div style="--c:linear-gradient(160deg,#5f8f3e,#23421f)"></div>
-          <div class="love" style="--c:linear-gradient(160deg,#7a45c4,#ec4f86);--d:900ms"></div>
-          <div class="love" style="--c:radial-gradient(circle at 50% 75%,#ffcf6b,#d2541c 40%,#3a1410);--d:1200ms"></div>
-          <div style="--c:linear-gradient(160deg,#f2a93b,#b23a2a)"></div>
-          <div class="love" style="--c:linear-gradient(160deg,#c21f3a,#5a0d1c);--d:1500ms"></div>
-        </div>
-        <div class="send">Send my 4 picks</div>
+    <section class="board" id="how" aria-labelledby="how-title">
+      <div class="enamel e-black">
+        <h2 class="lettering drop board-title" id="how-title">From card to album</h2>
+        <ol class="steps" role="list" style="list-style:none;margin:0;padding:0">
+          <li class="step"><span class="n" aria-hidden="true">1</span><h3>Point it at the card</h3><p>Choose the folder on your card or drive. ShaadiLens reads the photos where they are and never moves or edits them, so a 50 GB wedding needs no extra space. RAW and iPhone HEIC files work.</p></li>
+          <li class="step"><span class="n" aria-hidden="true">2</span><h3>Let it sort</h3><p>Each frame gets a print score out of 100. Bursts are grouped with the sharpest frame marked, and near-duplicates and closed eyes are flagged. It keeps working if you close the browser tab.</p></li>
+          <li class="step"><span class="n" aria-hidden="true">3</span><h3>Cull with the keyboard</h3><p><kbd>F</kbd> keeps, <kbd>X</kbd> rejects, <kbd>1</kbd> to <kbd>5</kbd> rates and <kbd>Ctrl+Z</kbd> undoes. Or type "candid couple shots at the mehendi" and the best matches come first.</p></li>
+          <li class="step"><span class="n" aria-hidden="true">4</span><h3>Deliver</h3><p>Export a 300 dpi album PDF for the lab, a gallery the couple picks favourites in, a ZIP with a folder per ceremony, or star ratings for Lightroom.</p></li>
+        </ol>
       </div>
-    </div>
-  </article>
+    </section>
 
-  <section id="features">
-    <div class="eyebrow r">Everything in the box</div>
-    <h2 class="sec-title r" style="--i:1">Made for Indian weddings, from roka to reception.</h2>
-    <div class="film">
-      <div class="frame r"><div class="no">0001</div><h3>Sorted by ceremony</h3><p>Templates for Hindu North and South Indian, Nikah, Anand Karaj and church weddings. Rename, reorder or add ceremonies for each wedding.</p></div>
-      <div class="frame r" style="--i:1"><div class="no">0002</div><h3>Who is who</h3><p>Faces are grouped on your PC. Name them Maa, Papa or Bua, then search "photos of Maa".</p></div>
-      <div class="frame r" style="--i:2"><div class="no">0003</div><h3>Search in plain words</h3><p>"Sharp bride portrait", "rated 3+", "unreviewed", "vidaai". It knows mehendi, mehndi and henna are the same thing.</p></div>
-      <div class="frame r"><div class="no">0004</div><h3>Must-have shot list</h3><p>A checklist for each wedding type, matched against what you already shot. An empty box means you still need that shot.</p></div>
-      <div class="frame r" style="--i:1"><div class="no">0005</div><h3>Best picks</h3><p>The top frames of each ceremony, with weaker burst frames and duplicates left out, added to an album in one click.</p></div>
-      <div class="frame r" style="--i:2"><div class="no">0006</div><h3>Print-ready album</h3><p>300 dpi A4 pages with 6, 2 or 1 photo per page, grouped by ceremony, with your studio watermark.</p></div>
-      <div class="frame r"><div class="no">0007</div><h3>Works with Lightroom</h3><p>Export stars, rejects and favourites as .xmp files next to your RAW files, then read them into your catalogue.</p></div>
-      <div class="frame r" style="--i:1"><div class="no">0008</div><h3>Backup in one file</h3><p>Save a whole wedding, with every rating and album, to one ZIP. Open it on another PC.</p></div>
-      <div class="frame r" style="--i:2"><div class="no">0009</div><h3>Light and dark</h3><p>A calm, neutral screen so the photo colours look true, in light or dark mode.</p></div>
-    </div>
-  </section>
+    <section class="board" id="features" aria-labelledby="features-title">
+      <div class="enamel">
+        <h2 class="lettering board-title" id="features-title" style="--drop:var(--yellow)">What it does</h2>
+        <div class="menu">
+          <div><h3>Ceremony templates</h3><p>Hindu North and South Indian, Nikah, Anand Karaj and church weddings. Rename them or add your own.</p></div>
+          <div><h3>Faces, grouped on your PC</h3><p>Name the groups Maa, Papa or Bua, then search "photos of Maa".</p></div>
+          <div><h3>Camera clocks</h3><p>Second shooter's camera 40 minutes behind? Enter the offset once and their photos move into place.</p></div>
+          <div><h3>Closed eyes</h3><p>Faces with shut eyes get flagged. Sunglasses can set it off too, so treat the list as a place to look.</p></div>
+          <div><h3>Must-have shot list</h3><p>A checklist for each wedding type, ticked off from what you already shot.</p></div>
+          <div><h3>Client picks</h3><p>One gallery file the couple opens on a phone. They tap favourites and send you the list, and ShaadiLens marks those photos.</p></div>
+          <div><h3>Print album</h3><p>A4 pages at 300 dpi with 6, 2 or 1 photo per page, grouped by ceremony, with your watermark.</p></div>
+          <div><h3>Lightroom ratings</h3><p>Stars, rejects and favourites as .xmp files that sit next to your RAW files.</p></div>
+          <div><h3>Backup in one file</h3><p>A whole wedding, every rating and album included, in one ZIP you can open on another PC.</p></div>
+          <div><h3>Light and dark</h3><p>A calm grey screen inside the app, so photo colours look true.</p></div>
+        </div>
+      </div>
+    </section>
 
-  <div class="vault">
-    <div class="r">
-      <div class="eyebrow">Privacy</div>
-      <h2>The couple's photos stay on your PC.</h2>
-    </div>
-    <ul class="r" style="--i:1">
-      <li>The app runs on your computer and opens in your browser. There is no ShaadiLens server.</li>
-      <li>No account, no sign-up, no upload limit. A 5,000-frame wedding is fine.</li>
-      <li>Face grouping runs on your PC too.</li>
-      <li>Cloud captions are off unless you turn them on with your own key.</li>
-    </ul>
-  </div>
+    <section class="board pair" aria-labelledby="privacy-title">
+      <div class="enamel e-green">
+        <h2 class="lettering drop privacy-title" id="privacy-title">Your photos stay on your PC</h2>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M4 12.5l5 5L20 6.5"/></svg><span>The app runs on your computer and opens in your browser. There is no ShaadiLens server.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M4 12.5l5 5L20 6.5"/></svg><span>No account and no upload limit. A 5,000-frame wedding is fine.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M4 12.5l5 5L20 6.5"/></svg><span>Face grouping runs on your PC as well.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M4 12.5l5 5L20 6.5"/></svg><span>Cloud captions stay off unless you add your own key.</span></li>
+        </ul>
+      </div>
+      <div class="enamel e-red limits">
+        <h3>What it will not do</h3>
+        <p>ShaadiLens does not edit or retouch photos. Keep your editor for that.</p>
+        <p>It suggests the best frames, but you choose what goes in the album.</p>
+        <p>There is no Mac installer yet. The source code runs on any computer with Python 3.11.</p>
+      </div>
+    </section>
 
-  <section id="compare">
-    <div class="eyebrow r">Compare</div>
-    <h2 class="sec-title r" style="--i:1">Next to the usual tools.</h2>
-    <div class="table-wrap r" style="--i:2">
-      <table>
-        <thead><tr><th>Tool</th><th>Price</th><th>Where photos go</th><th>Indian ceremonies</th><th>Album and proofing</th></tr></thead>
-        <tbody>
-          <tr class="us"><td>ShaadiLens</td><td>Free</td><td>Stay on your PC</td><td>Built in</td><td>PDF album, proofing gallery, ZIP</td></tr>
-          <tr><td>Aftershoot</td><td>Yearly subscription</td><td>Culls on your PC</td><td>No</td><td>No</td></tr>
-          <tr><td>Imagen</td><td>Per photo or monthly</td><td>Uploaded for editing</td><td>No</td><td>No</td></tr>
-          <tr><td>Online gallery services</td><td>Subscription</td><td>Uploaded</td><td>Some</td><td>Galleries, not culling</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="fine r">The paid tools also edit and retouch photos, which ShaadiLens does not. Prices and features change, so check each tool's own site.</p>
-  </section>
+    <section class="board compare narrow-left" id="compare" aria-labelledby="compare-title">
+      <div class="enamel e-black">
+        <h2 class="lettering drop board-title" id="compare-title">Next to the usual tools</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Tool</th><th scope="col">Price</th><th scope="col">Where photos go</th><th scope="col">Made for</th></tr></thead>
+            <tbody>
+              <tr class="us"><th scope="row">ShaadiLens</th><td data-label="Price">Free</td><td data-label="Where photos go">Stay on your PC</td><td data-label="Made for">Culling, client picks and albums for Indian weddings</td></tr>
+              <tr><th scope="row">Aftershoot</th><td data-label="Price">Yearly subscription</td><td data-label="Where photos go">Culls on your PC</td><td data-label="Made for">AI culling and editing, not built around Indian ceremonies</td></tr>
+              <tr><th scope="row">Imagen</th><td data-label="Price">Per photo or monthly</td><td data-label="Where photos go">Uploaded for editing</td><td data-label="Made for">AI editing, not built around Indian ceremonies</td></tr>
+              <tr><th scope="row">Indian gallery services</th><td data-label="Price">Subscription</td><td data-label="Where photos go">Uploaded</td><td data-label="Made for">Online galleries and guest face search, not culling</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine muted">The paid tools also edit and retouch, which ShaadiLens does not. Prices change, so check each tool's own site.</p>
+      </div>
+    </section>
 
-  <section id="start">
-    <div class="eyebrow r">Get started</div>
-    <h2 class="sec-title r" style="--i:1">Running in five minutes.</h2>
-    <div class="start">
-      <div class="r"><h3>Download and install</h3><p>Run <code>ShaadiLens-Setup.exe</code>. You do not need Python or anything else. If Windows says "Windows protected your PC", click More info, then Run anyway.</p></div>
-      <div class="r" style="--i:1"><h3>Try the demo</h3><p>ShaadiLens opens in your browser. Press <b>Load the demo wedding</b> to click through every screen with 22 sample frames.</p></div>
-      <div class="r" style="--i:2"><h3>Add your wedding</h3><p>Press <b>Start a wedding</b>, then <b>Add photos</b>, <b>Read a folder in place</b>, and paste the path of your card or folder.</p></div>
-    </div>
-  </section>
+    <section class="board start-board" id="start" aria-labelledby="start-title">
+      <div class="enamel e-blue">
+        <h2 class="lettering drop board-title" id="start-title" style="--drop:var(--black)">Running in five minutes</h2>
+        <ol class="start" role="list" style="list-style:none;margin:0;padding:0">
+          <li><span class="n" aria-hidden="true">1</span><h3>Install</h3><p>Run <code>ShaadiLens-Setup.exe</code>. You need nothing else. If Windows says "Windows protected your PC", click More info, then Run anyway.</p></li>
+          <li><span class="n" aria-hidden="true">2</span><h3>Try the demo</h3><p>ShaadiLens opens in your browser. Press Load the demo wedding to click through every screen with 22 sample frames.</p></li>
+          <li><span class="n" aria-hidden="true">3</span><h3>Add a real wedding</h3><p>Press Start a wedding, then Add photos, then Read a folder in place, and paste the path of your card.</p></li>
+        </ol>
+      </div>
+    </section>
 
-  <section id="faq">
-    <div class="eyebrow r">Questions</div>
-    <h2 class="sec-title r" style="--i:1">Before you install.</h2>
-    <div class="faq r" style="--i:2">
-      <details><summary>Do my photos get uploaded anywhere?</summary><p>No. Everything runs on your PC. The only exception is the optional Cloud AI captions, which you turn on yourself with your own key.</p></details>
-      <details><summary>Windows says "Windows protected your PC". Is that normal?</summary><p>Yes. The app is not code-signed yet, so SmartScreen does not know it. Click More info, then Run anyway.</p></details>
-      <details><summary>Does it change or delete my original files?</summary><p>No. When you read a folder in place, ShaadiLens never moves, edits or deletes those files.</p></details>
-      <details><summary>Will it pick the album for me?</summary><p>It suggests the best frames of each ceremony and hides weak burst frames and duplicates. You choose what goes in.</p></details>
-      <details><summary>How do I update?</summary><p>Open any wedding, go to Settings and press Check for updates. Install the new version over the old one. Your weddings stay.</p></details>
-      <details><summary>Does it work on a Mac?</summary><p>Not as an installer yet. The source code runs on any computer with Python 3.11.</p></details>
-      <details><summary>Where are my weddings stored?</summary><p>In %LOCALAPPDATA%\ShaadiLens\data. Uninstalling the app keeps them.</p></details>
-    </div>
-  </section>
+    <section class="board faq-board" id="faq" aria-labelledby="faq-title">
+      <div class="enamel">
+        <h2 class="lettering board-title" id="faq-title" style="--drop:var(--yellow)">Before you install</h2>
+        <div class="faq">
+          <details><summary>Do my photos get uploaded anywhere?<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M12 4v16M4 12h16"/></svg></summary><p>No. Everything runs on your PC. The one exception is the optional Cloud AI captions, which you turn on yourself with your own key.</p></details>
+          <details><summary>Windows says "Windows protected your PC". Is that normal?<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M12 4v16M4 12h16"/></svg></summary><p>Yes. The app is not code-signed yet, so SmartScreen does not know it. Click More info, then Run anyway.</p></details>
+          <details><summary>Does it change or delete my original files?<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M12 4v16M4 12h16"/></svg></summary><p>No. When it reads a folder in place, ShaadiLens never moves, edits or deletes those files.</p></details>
+          <details><summary>How do I update?<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M12 4v16M4 12h16"/></svg></summary><p>Open any wedding, go to Settings and press Check for updates. Install the new version over the old one. Your weddings stay.</p></details>
+          <details><summary>Where are my weddings stored?<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M12 4v16M4 12h16"/></svg></summary><p>In <code>%LOCALAPPDATA%\ShaadiLens\data</code>. Uninstalling the app leaves them in place.</p></details>
+        </div>
+      </div>
+    </section>
 
-  <div class="cta r">
-    <h2>Your next wedding, sorted before the couple asks.</h2>
-    <p>Free for Windows. Open source under the MIT license.</p>
-    <a class="btn btn-main" href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-Setup.exe">Download ShaadiLens</a>
-    <span class="fine">No installer? <a href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-windows.zip">Get the portable ZIP</a>.</span>
-  </div>
+    <section class="board" aria-labelledby="final-title">
+      <div class="enamel e-black final">
+        <div>
+          <h2 class="lettering drop final-title" id="final-title">Free for Windows</h2>
+          <p>It is open source under the MIT license, and there is no subscription to pay.</p>
+        </div>
+        <div class="side">
+          <a class="plaque" href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-Setup.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6z M4 19h16v2H4z"/></svg>
+            Download ShaadiLens
+          </a>
+          <a href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-windows.zip">Portable ZIP, no installer</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <span>ShaadiLens. Made for Indian wedding photographers.</span>
+    <span>ShaadiLens, for wedding photographers.</span>
     <span><a href="https://github.com/AdityaGaur77/wedding-photos-project/releases">All releases</a> · <a href="https://github.com/AdityaGaur77/wedding-photos-project">Source code</a></span>
   </footer>
 </div>
@@ -478,65 +417,48 @@
 <script>
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // theme: auto, light, dark
+  const root = document.documentElement;
   const themeBtn = document.getElementById('themeBtn');
   const order = ['auto', 'light', 'dark'];
-  const label = () => themeBtn.textContent = 'Theme: ' + (document.documentElement.dataset.theme || 'auto');
-  themeBtn.onclick = () => {
-    const next = order[(order.indexOf(document.documentElement.dataset.theme || 'auto') + 1) % 3];
-    if (next === 'auto') delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = next;
+  const label = () => { themeBtn.textContent = 'Theme: ' + (root.dataset.theme || 'auto'); };
+  themeBtn.addEventListener('click', () => {
+    const next = order[(order.indexOf(root.dataset.theme || 'auto') + 1) % 3];
+    if (next === 'auto') delete root.dataset.theme; else root.dataset.theme = next;
     try { next === 'auto' ? localStorage.removeItem('sl-site-theme') : localStorage.setItem('sl-site-theme', next); } catch (_) {}
     label();
-  };
+  });
   label();
 
-  // count numbers up once they are on screen
-  function countUp(el) {
-    const end = +el.dataset.count;
-    if (still || !end) { el.textContent = end; return; }
-    const t0 = performance.now();
-    const tick = t => {
-      const k = Math.min(1, (t - t0) / 1200);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) requestAnimationFrame(tick);
+  // Scroll moment: the rail paints down the wall and each board's bracket paints in as it arrives.
+  if (!still) {
+    root.classList.add('painting');
+    const boardsEl = document.querySelector('.boards');
+    const paint = () => {
+      const r = boardsEl.getBoundingClientRect();
+      const k = Math.min(1, Math.max(0.08, (innerHeight * 0.85 - r.top) / r.height));
+      boardsEl.style.setProperty('--paint', k.toFixed(3));
     };
-    requestAnimationFrame(tick);
+    addEventListener('scroll', paint, { passive: true });
+    addEventListener('resize', paint);
+    paint();
+    const hang = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('hung'); hang.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -15% 0px' });
+    document.querySelectorAll('.board').forEach(b => hang.observe(b));
   }
 
-  // the contact sheet culls itself
-  function cullMock() {
-    const mock = document.getElementById('mock');
-    mock.classList.add('culling');
-    document.getElementById('mockBar').style.setProperty('--p', '83%');
-    const pct = document.getElementById('mockPct');
-    if (still) { pct.textContent = '83%'; return; }
-    const t0 = performance.now();
-    const tick = t => { const k = Math.min(1, (t - t0) / 2400); pct.textContent = Math.round(83 * k) + '%'; if (k < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
+  // The one authored moment: the tags on the cull board flip over in turn.
+  const tagboard = document.getElementById('tagboard');
+  if (still) tagboard.classList.add('flipped');
+
+  if (!still) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setTimeout(() => tagboard.classList.add('flipped'), 400);
+      io.disconnect();
+    }, { threshold: 0.4 });
+    io.observe(tagboard);
   }
-
-  // reveal on scroll
-  const io = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add('in');
-      e.target.querySelectorAll('[data-count]').forEach(countUp);
-      if (e.target.id === 'mock') setTimeout(cullMock, 500);
-      io.unobserve(e.target);
-    }
-  }, { threshold: 0.18 });
-  document.querySelectorAll('.r, .spot-art').forEach(el => io.observe(el));
-
-  // the step line fills as you scroll through the steps
-  const steps = document.getElementById('steps');
-  const fill = () => {
-    const r = steps.getBoundingClientRect();
-    const k = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
-    steps.style.setProperty('--fill', k);
-  };
-  addEventListener('scroll', fill, { passive: true });
-  fill();
 </script>
 </body>
 </html>

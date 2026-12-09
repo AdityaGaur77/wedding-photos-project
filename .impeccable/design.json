@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T05:10:18+00:00",
+  "title": "Design System: ShaadiLens",
+  "extensions": {
+    "colorMeta": {
+      "wall-yellow": {
+        "role": "primary",
+        "displayName": "Signal Yellow",
+        "canonical": "#f2be1a",
+        "tonalRamp": [
+          "#100a00",
+          "#302301",
+          "#533f03",
+          "#785d07",
+          "#a07d0d",
+          "#ca9e14",
+          "#f5c228",
+          "#ffe978"
+        ]
+      },
+      "plaque-yellow-hi": {
+        "role": "primary",
+        "displayName": "Plaque Highlight",
+        "canonical": "#f7cd45",
+        "tonalRamp": [
+          "#0f0b01",
+          "#2e2406",
+          "#4f4010",
+          "#745f1b",
+          "#9a7f28",
+          "#c3a134",
+          "#edc542",
+          "#ffeb7a"
+        ]
+      },
+      "sign-black-wall": {
+        "role": "neutral",
+        "displayName": "Sign Black Wall",
+        "canonical": "#2b2823",
+        "tonalRamp": [
+          "#0d0b07",
+          "#282520",
+          "#44423d",
+          "#63615d",
+          "#84827f",
+          "#a6a5a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "enamel-black": {
+        "role": "neutral",
+        "displayName": "Enamel Black",
+        "canonical": "#161514",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262524",
+          "#434241",
+          "#626160",
+          "#838281",
+          "#a5a5a4",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "enamel-white": {
+        "role": "neutral",
+        "displayName": "Enamel White",
+        "canonical": "#f4efe3",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262522",
+          "#43423e",
+          "#63615c",
+          "#85827b",
+          "#a8a59c",
+          "#cdc9bf",
+          "#f3eee2"
+        ]
+      },
+      "reject-red": {
+        "role": "secondary",
+        "displayName": "Reject Red",
+        "canonical": "#c22a1a",
+        "tonalRamp": [
+          "#1d0201",
+          "#490904",
+          "#7a170c",
+          "#af2516",
+          "#d25442",
+          "#e78676",
+          "#fab6aa",
+          "#ffe5df"
+        ]
+      },
+      "keep-green": {
+        "role": "secondary",
+        "displayName": "Keep Green",
+        "canonical": "#1f6e40",
+        "tonalRamp": [
+          "#001004",
+          "#042d16",
+          "#114f2c",
+          "#277245",
+          "#5b916c",
+          "#8ab095",
+          "#b9d0bf",
+          "#e7f2ea"
+        ]
+      },
+      "ultramarine": {
+        "role": "tertiary",
+        "displayName": "Ultramarine",
+        "canonical": "#1f3a8f",
+        "tonalRamp": [
+          "#010330",
+          "#0b1c5c",
+          "#1e398d",
+          "#415da4",
+          "#6881ba",
+          "#92a5cf",
+          "#bdc9e3",
+          "#e8effe"
+        ]
+      },
+      "mark-green": {
+        "role": "neutral",
+        "displayName": "Mark Green (logo only)",
+        "canonical": "#2f9a5c",
+        "tonalRamp": [
+          "#010f05",
+          "#082d17",
+          "#144e2c",
+          "#217343",
+          "#2f995b",
+          "#6ab985",
+          "#9edab0",
+          "#d1fbdc"
+        ]
+      },
+      "ink-2-on-white": {
+        "role": "neutral",
+        "displayName": "Secondary Ink on White",
+        "canonical": "#5a554d",
+        "tonalRamp": [
+          "#0d0b08",
+          "#272520",
+          "#46413b",
+          "#656159",
+          "#86827c",
+          "#a7a5a0",
+          "#cac9c6",
+          "#efeeed"
+        ]
+      },
+      "ink-2-on-black": {
+        "role": "neutral",
+        "displayName": "Secondary Ink on Black",
+        "canonical": "#c9c2b3",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#44423c",
+          "#656159",
+          "#878277",
+          "#aaa498",
+          "#cfc8ba",
+          "#f4eee1"
+        ]
+      },
+      "ink-2-on-yellow-wall": {
+        "role": "neutral",
+        "displayName": "Secondary Ink on Yellow Wall",
+        "canonical": "#3d3410",
+        "tonalRamp": [
+          "#100a00",
+          "#2c2504",
+          "#4a4222",
+          "#686147",
+          "#88836d",
+          "#a9a596",
+          "#ccc9c0",
+          "#f0eee9"
+        ]
+      },
+      "ink-2-on-red": {
+        "role": "neutral",
+        "displayName": "Secondary Ink on Red",
+        "canonical": "#ffe1d6",
+        "tonalRamp": [
+          "#0d0a09",
+          "#2a2321",
+          "#49403c",
+          "#6b5e59",
+          "#907e78",
+          "#b5a098",
+          "#ddc3b9",
+          "#ffe7dc"
+        ]
+      },
+      "ink-2-on-green": {
+        "role": "neutral",
+        "displayName": "Secondary Ink on Green",
+        "canonical": "#d6f0df",
+        "tonalRamp": [
+          "#090c0a",
+          "#212723",
+          "#3c443f",
+          "#59655d",
+          "#78877d",
+          "#98ab9e",
+          "#b9d0c1",
+          "#dcf6e5"
+        ]
+      },
+      "ink-2-on-blue": {
+        "role": "neutral",
+        "displayName": "Secondary Ink on Ultramarine",
+        "canonical": "#d3dcf7",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#23252b",
+          "#3f424b",
+          "#5d616e",
+          "#7c8292",
+          "#9ea4b9",
+          "#c0c8e1",
+          "#e5eeff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The product name on the first board only."
+      },
+      "headline": {
+        "displayName": "Board Headline",
+        "purpose": "One per board, Bungee with a hard drop line."
+      },
+      "sign-small": {
+        "displayName": "Sign Small",
+        "purpose": "Headings on small boards and the plaque label."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Step numbers on sequence boards, in the board foreground."
+      },
+      "hook": {
+        "displayName": "Hook",
+        "purpose": "The one-line promise under the display name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Item headings inside boards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; 17px inside boards and below 640px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers, tally, kbd and code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "board-keyline",
+        "value": "inset 0 0 0 10px var(--bg), inset 0 0 0 13px var(--key)",
+        "purpose": "Painted 3px keyline 10px inside every board. Not elevation."
+      },
+      {
+        "name": "plaque-keyline",
+        "value": "inset 0 0 0 4px #f2be1a, inset 0 0 0 6px #161514",
+        "purpose": "Black keyline inside the download plaque."
+      },
+      {
+        "name": "plate-keyline",
+        "value": "inset 0 0 0 3px #161514, inset 0 0 0 5px #f2be1a",
+        "purpose": "Yellow keyline inside the name plate."
+      },
+      {
+        "name": "lettering-drop",
+        "value": "0.06em 0.06em 0 var(--drop)",
+        "purpose": "text-shadow: hard painted drop line under Bungee headlines."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-sign",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Expo-out ease for plaque lift, tag flips, bracket paint and FAQ icon."
+      },
+      {
+        "name": "plaque-hover",
+        "value": "180ms",
+        "purpose": "Plaque lifts 2px and lightens."
+      },
+      {
+        "name": "bracket-paint",
+        "value": "500ms",
+        "purpose": "Each board's bracket paints out from the rail as the board arrives."
+      },
+      {
+        "name": "rail-paint",
+        "value": "scroll-linked scaleY, min 0.08",
+        "purpose": "The rail paints down the wall with scroll progress."
+      },
+      {
+        "name": "tag-flip",
+        "value": "700ms, 140ms stagger, 300ms lead",
+        "purpose": "Tin tags flip once when the tag board is 40% in view; tally fades in at 2.3s."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Rail and brackets fully painted, tags shown flipped, no smooth scroll."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1020px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Download Plaque",
+      "kind": "button",
+      "refersTo": "plaque-download",
+      "description": "The one yellow control: the Windows download.",
+      "html": "<a class=\"ds-plaque\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6z M4 19h16v2H4z\"/></svg>Download for Windows</a>",
+      "css": ".ds-plaque{display:inline-flex;align-items:center;gap:12px;padding:18px 30px;min-height:60px;background:#f2be1a;color:#161514;border-radius:8px;text-decoration:none;font:400 20px Bungee,Barlow,system-ui,sans-serif;box-shadow:inset 0 0 0 4px #f2be1a,inset 0 0 0 6px #161514;transition:background 180ms,transform 180ms cubic-bezier(0.16,1,0.3,1)}.ds-plaque svg{width:22px;height:22px;flex:none}.ds-plaque:hover{background:#f7cd45;transform:translateY(-2px)}.ds-plaque:active{transform:translateY(1px)}.ds-plaque:focus-visible{outline:3px solid #161514;outline-offset:3px}"
+    },
+    {
+      "name": "Theme Switch",
+      "kind": "button",
+      "refersTo": "theme-button",
+      "description": "Ghost button on the wall that cycles auto, light and dark.",
+      "html": "<button class=\"ds-theme-btn\" type=\"button\">Theme: auto</button>",
+      "css": ".ds-theme-btn{font:600 15px Barlow,'Segoe UI',system-ui,sans-serif;color:#161514;background:transparent;border:2px solid #161514;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}.ds-theme-btn:hover{background:#161514;color:#f2be1a}.ds-theme-btn:focus-visible{outline:3px solid #161514;outline-offset:3px}"
+    },
+    {
+      "name": "Wall Strip",
+      "kind": "nav",
+      "refersTo": "name-plate",
+      "description": "Name plate, page links and theme switch on the yellow wall.",
+      "html": "<header class=\"ds-strip\"><a class=\"ds-plate\" href=\"#\"><svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"3\" fill=\"none\" stroke=\"#f2be1a\" stroke-width=\"1.5\"/><rect x=\"8\" y=\"8\" width=\"7\" height=\"7\" fill=\"#2f9a5c\"/><rect x=\"17\" y=\"8\" width=\"7\" height=\"7\" fill=\"#f4efe3\"/><rect x=\"8\" y=\"17\" width=\"7\" height=\"7\" fill=\"#f4efe3\"/><rect x=\"17\" y=\"17\" width=\"7\" height=\"7\" fill=\"#c22a1a\"/></svg>ShaadiLens</a><nav><a href=\"#\">How it works</a><a href=\"#\">What it does</a><a href=\"#\">Get started</a></nav></header>",
+      "css": ".ds-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;background:#f2be1a;color:#161514}.ds-plate{display:inline-flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;background:#161514;color:#f4efe3;border-radius:8px;text-decoration:none;font:400 18px Bungee,Barlow,system-ui,sans-serif;box-shadow:inset 0 0 0 3px #161514,inset 0 0 0 5px #f2be1a}.ds-plate svg{width:26px;height:26px}.ds-strip nav{display:flex;gap:24px;font:600 16px Barlow,system-ui,sans-serif}.ds-strip nav a{color:inherit;text-decoration:none;text-underline-offset:0.2em;text-decoration-thickness:2px}.ds-strip nav a:hover{text-decoration:underline}.ds-strip a:focus-visible{outline:3px solid #161514;outline-offset:3px}"
+    },
+    {
+      "name": "Enamel Board",
+      "kind": "card",
+      "refersTo": "board-black",
+      "description": "The one container: flat paint, inset keyline, four screws, a drop-lined headline.",
+      "html": "<section class=\"ds-board ds-board-black\"><h2 class=\"ds-lettering\">From card to album</h2><p>Each frame gets a print score out of 100.</p></section>",
+      "css": ".ds-board{--bg:#161514;--fg:#f4efe3;--fg2:#c9c2b3;--key:#f2be1a;position:relative;background:var(--bg);color:var(--fg);border-radius:10px;padding:clamp(28px,4vw,56px);box-shadow:inset 0 0 0 10px var(--bg),inset 0 0 0 13px var(--key);font:400 17px/1.6 Barlow,system-ui,sans-serif}.ds-board p{color:var(--fg2);margin:0}.ds-board::after{content:'';position:absolute;inset:18px;pointer-events:none;background:radial-gradient(circle,var(--key) 0 3px,transparent 3.5px) top left/8px 8px no-repeat,radial-gradient(circle,var(--key) 0 3px,transparent 3.5px) top right/8px 8px no-repeat,radial-gradient(circle,var(--key) 0 3px,transparent 3.5px) bottom left/8px 8px no-repeat,radial-gradient(circle,var(--key) 0 3px,transparent 3.5px) bottom right/8px 8px no-repeat}.ds-lettering{font:400 clamp(30px,4.4vw,54px)/0.98 Bungee,Barlow,system-ui,sans-serif;text-shadow:0.06em 0.06em 0 #c22a1a;margin:0 0 32px;max-width:18ch}"
+    },
+    {
+      "name": "Keep Board",
+      "kind": "card",
+      "refersTo": "board-green",
+      "description": "Green enamel for keeps and promises, with check icons in the board foreground.",
+      "html": "<section class=\"ds-board-green\"><h2>Your photos stay on your PC</h2><ul><li><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" d=\"M4 12.5l5 5L20 6.5\"/></svg><span>Face grouping runs on your PC as well.</span></li></ul></section>",
+      "css": ".ds-board-green{background:#1f6e40;color:#f4efe3;border-radius:10px;padding:clamp(28px,4vw,56px);box-shadow:inset 0 0 0 10px #1f6e40,inset 0 0 0 13px #f4efe3;font:400 18px/1.6 Barlow,system-ui,sans-serif}.ds-board-green h2{font:400 clamp(32px,4.6vw,58px)/0.98 Bungee,Barlow,system-ui,sans-serif;text-shadow:0.06em 0.06em 0 #161514;margin:0 0 28px;max-width:14ch}.ds-board-green ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}.ds-board-green li{display:grid;grid-template-columns:28px 1fr;gap:12px}.ds-board-green svg{width:24px;height:24px;margin-top:3px}"
+    },
+    {
+      "name": "Limits Board",
+      "kind": "card",
+      "refersTo": "board-red",
+      "description": "Red enamel for what the product will not do.",
+      "html": "<section class=\"ds-board-red\"><h3>What it will not do</h3><p>ShaadiLens does not edit or retouch photos.</p></section>",
+      "css": ".ds-board-red{background:#c22a1a;color:#f4efe3;border-radius:10px;padding:clamp(28px,4vw,56px);box-shadow:inset 0 0 0 10px #c22a1a,inset 0 0 0 13px #f4efe3;font:400 18px/1.6 Barlow,system-ui,sans-serif}.ds-board-red h3{font:400 26px/1.1 Bungee,Barlow,system-ui,sans-serif;margin:0 0 16px}.ds-board-red p{color:#ffe1d6;margin:0}"
+    },
+    {
+      "name": "Tin Tags",
+      "kind": "custom",
+      "refersTo": "tin-tag-front",
+      "description": "Frame tags that flip once to KEEP on green or REJECT on red.",
+      "html": "<div class=\"ds-tags\"><div class=\"ds-tag ds-keep\"><span class=\"ds-front\"><b>0012</b><small>haldi</small></span><span class=\"ds-back\">Keep<small>score 91</small></span></div><div class=\"ds-tag ds-out\"><span class=\"ds-front\"><b>0013</b><small>haldi</small></span><span class=\"ds-back\">Reject<small>weaker burst frame</small></span></div><div class=\"ds-tag ds-out\"><span class=\"ds-front\"><b>0242</b><small>mehendi</small></span><span class=\"ds-back\">Blur<small>soft focus</small></span></div></div>",
+      "css": ".ds-tags{display:grid;grid-template-columns:repeat(3,110px);gap:10px;perspective:900px;padding:20px;background:#f4efe3}.ds-tag{position:relative;aspect-ratio:4/3;transform-style:preserve-3d;transition:transform 700ms cubic-bezier(0.16,1,0.3,1)}.ds-tags:hover .ds-tag,.ds-tags:focus-within .ds-tag{transform:rotateY(180deg)}.ds-tag:nth-child(2){transition-delay:140ms}.ds-tag:nth-child(3){transition-delay:280ms}.ds-tag>span{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;display:grid;place-content:center;text-align:center;padding:6px;color:#f4efe3}.ds-front{background:#161514}.ds-front b{font:400 18px Bungee,sans-serif;display:block}.ds-front small{font:400 12px Barlow,sans-serif;color:#c9c2b3}.ds-back{transform:rotateY(180deg);font:400 15px Bungee,sans-serif}.ds-back small{display:block;font:500 12px Barlow,sans-serif;margin-top:2px}.ds-keep .ds-back{background:#1f6e40}.ds-out .ds-back{background:#c22a1a}@media (prefers-reduced-motion:reduce){.ds-tag{transition:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Signboard Wall",
+    "overview": "The site is a wall hung with hand-painted enamel signboards. Each board carries one message, in flat paint, with a painted keyline set inside its edge and a screw at each corner. By day the wall is signal yellow; by night it is sign black. The boards keep their paint in both themes. Only the wall, the rail and the text painted directly on the wall change.\n\nDepth comes from boards overlapping one another, never from cast shadow. One painted rail runs down the left side of the wall, and each board hangs from it on a short bracket. Lettering is sign-painter's work: heavy Bungee capitals with a hard painted drop line. Everything a visitor reads at length is set in Barlow. The palette is a small set of enamel paints, and the fill colours carry meaning. Green means keep, red means reject or a limit, and the yellow plaque is the download.\n\nThe world is not decorated with regional motifs. The signboard is the whole idiom; ceremony names appear in the copy because they are product truth, not as ornament.",
+    "keyCharacteristics": [
+      "Flat enamel boards with an inset painted keyline and four corner screws",
+      "Depth only from overlapping boards, offset left or right of the column",
+      "A single painted rail with a bracket per board",
+      "Bungee sign lettering with a hard drop line; Barlow for reading",
+      "Fill colour as law: green keep, red reject or limit, yellow download"
+    ],
+    "rules": [
+      {
+        "name": "The Colour Law Rule",
+        "body": "A green fill means keep, a red fill means reject or a limit, and a yellow control is the download. A new board takes black, white or ultramarine unless its content is a keep or a reject.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paint, Not Pigment Rule",
+        "body": "Red, yellow and black drop lines under lettering are paint on the sign, not status. The colour law governs board and tag fills and status text; it does not govern the drop line.",
+        "section": "colors"
+      },
+      {
+        "name": "The Board Ink Rule",
+        "body": "Numerals, icons and secondary text on a board use that board's own foreground or secondary ink, never yellow or red, so status colours stay legible as status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lettering Rule",
+        "body": "Bungee is for painted headings, the name plate, the plaque and numerals. Paragraphs, list items and questions are Barlow. Bungee is never set below 15px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Drop Line Rule",
+        "body": "Board headlines carry a hard drop line at 0.06em down and right, with no blur. Red under white lettering on black, black under white lettering on green and ultramarine, yellow under black lettering on white.",
+        "section": "typography"
+      },
+      {
+        "name": "The Overlap Rule",
+        "body": "If something must look in front, hang it over its neighbour. Never add a blurred or offset box shadow to a board, plaque or tag.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put each new message on its own enamel board with the 13px inset keyline and four screws.",
+      "Do create depth by overlapping boards and offsetting them left or right of the column.",
+      "Do hang every board from the rail with a bracket.",
+      "Do use keep-green fills only for keep and privacy promises, reject-red fills only for rejects and limits, and the yellow plaque only for the download.",
+      "Do give numerals and icons on a board that board's own foreground colour.",
+      "Do set headlines in Bungee with the hard drop line, and everything read at length in Barlow.",
+      "Do keep board paints identical in light and dark themes; change only the wall, the rail and the wall text.",
+      "Do show the tin-tag result immediately when reduced motion is requested, and paint the rail and brackets fully."
+    ],
+    "donts": [
+      "Don't give a board, plaque or tag a blurred or offset box shadow; inset keylines and lettering drop lines are the only shadow uses.",
+      "Don't paint any control other than the download plaque yellow.",
+      "Don't use green or red as a board or tag fill for content that is not a keep, a promise, a reject or a limit.",
+      "Don't set paragraphs, questions or list items in Bungee.",
+      "Don't use pure white or pure black; use enamel white and enamel black.",
+      "Don't add gradients, glass, glows or regional ornament (truck art, toran, bazaar motifs) to the wall or boards.",
+      "Don't show sample frames or demo data without a caption saying they are illustrative."
+    ]
+  }
+}
