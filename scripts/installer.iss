@@ -1,7 +1,7 @@
 ; Inno Setup 6 script. Built by scripts\build_windows.ps1 after PyInstaller.
 [Setup]
 AppName=ShaadiLens
-AppVersion=1.2.0
+AppVersion=1.3.0
 AppPublisher=ShaadiLens
 DefaultDirName={autopf}\ShaadiLens
 DefaultGroupName=ShaadiLens

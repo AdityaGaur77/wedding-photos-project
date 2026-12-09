@@ -6,3 +6,4 @@ pillow-heif>=0.16
 numpy>=1.26
 opencv-python-headless>=4.9
 requests>=2.31  # scripts/download_models.py
+pywebview>=5  # desktop window (Edge WebView2)

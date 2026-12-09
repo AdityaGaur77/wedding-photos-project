@@ -11,6 +11,8 @@ py -3.11 -m PyInstaller --noconfirm --clean --onedir --name ShaadiLens `
   --add-data "models;models" `
   --add-data "sample_photos;sample_photos" `
   --icon scripts\shaadilens.ico `
+  --windowed `
+  --collect-all webview `
   --collect-all cv2 `
   --collect-submodules uvicorn `
   --hidden-import pillow_heif `

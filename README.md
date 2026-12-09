@@ -6,12 +6,12 @@ Everything runs on your PC. Photos are never uploaded anywhere unless you turn o
 
 ![Platform](https://img.shields.io/badge/platform-Windows%20desktop-24211f)
 ![Privacy](https://img.shields.io/badge/photos-stay%20on%20your%20PC-e3a33b)
-![Version](https://img.shields.io/badge/version-1.2.0-e3a33b)
+![Version](https://img.shields.io/badge/version-1.3.0-e3a33b)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 ## Install
 
-Download `ShaadiLens-Setup.exe` from the releases page and run it. You do not need Python. ShaadiLens opens in your browser at http://127.0.0.1:8471, and your weddings are stored in `%LOCALAPPDATA%\ShaadiLens\data`. Uninstalling keeps them. Press Load the demo wedding on the first screen to try every feature with 22 sample frames. To update, open Settings in any wedding and press Check for updates.
+Download `ShaadiLens-Setup.exe` from the releases page and run it. You do not need Python. ShaadiLens opens in its own window, and your weddings are stored in `%LOCALAPPDATA%\ShaadiLens\data`. Uninstalling keeps them. Press Load the demo wedding on the first screen to try every feature with 22 sample frames. To update, open Settings in any wedding and press Check for updates.
 
 To build the installer yourself, install Python 3.11 and (for the Setup.exe) Inno Setup 6, then run:
 
@@ -40,7 +40,7 @@ A wedding photographer shoots thousands of frames over three days and then spend
 
 ### Bringing photos in
 
-Read a folder in place (Add photos, then Read a folder in place). ShaadiLens reads the card or folder where it is, subfolders included, and never moves, edits or deletes those files. A 50 GB wedding needs no extra 50 GB of disk. The import runs in the background, so you can close the browser tab and come back to a progress bar.
+Read a folder in place (Add photos, then Read a folder in place). ShaadiLens reads the card or folder where it is, subfolders included, and never moves, edits or deletes those files. A 50 GB wedding needs no extra 50 GB of disk. The import runs in the background, so you can keep working while a progress bar fills.
 
 You can also upload files, which copies them into ShaadiLens. Both ways skip a file that is already in the wedding.
 

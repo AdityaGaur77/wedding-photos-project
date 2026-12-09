@@ -30,7 +30,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 db.init_db()
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 RELEASES_API = "https://api.github.com/repos/AdityaGaur77/wedding-photos-project/releases/latest"
 app = FastAPI(title="ShaadiLens", version=APP_VERSION)
 
