@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShaadiLens: cull an Indian wedding on your own PC</title>
+<meta name="description" content="Free Windows app for Indian wedding photographers. Sorts frames by ceremony, flags blur and closed eyes, and exports a 300 dpi album. Photos never leave your PC.">
+<meta property="og:title" content="ShaadiLens">
+<meta property="og:description" content="Cull a 3,000-frame Indian wedding on your own PC, then hand the couple their album. Free, offline, Windows.">
+<meta property="og:image" content="app-light.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d211c'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1.5' fill='%2386c79a'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1.5' fill='%23807a73'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1.5' fill='%23807a73'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1.5' fill='%23807a73'/%3E%3C/svg%3E">
+<style>
+  /* Same system as the app: paper or charcoal, mehendi green for the one action, frame numbers as the signature. */
+  :root {
+    --bg: #f4f4f1; --surface: #fff; --raised: #ecece8; --line: rgba(29,33,28,.1);
+    --text: #1d211c; --text-2: #4d524b; --text-3: #7a7f77;
+    --accent: #2f6b45; --accent-hover: #285c3b; --accent-ink: #fff; --accent-soft: rgba(47,107,69,.1);
+    --shadow: 0 24px 64px rgba(29,33,28,.16);
+    --display: "Sitka Heading", "Sitka Display", Sitka, Georgia, "Times New Roman", serif;
+    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151716; --surface: #1c1f1d; --raised: #252826; --line: rgba(232,236,230,.1);
+      --text: #e8ece6; --text-2: #b0b6ad; --text-3: #808779;
+      --accent: #86c79a; --accent-hover: #9ad4ab; --accent-ink: #0f2016; --accent-soft: rgba(134,199,154,.14);
+      --shadow: 0 24px 64px rgba(0,0,0,.5);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { width: min(1120px, 100% - 48px); margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; font-variant-numeric: lining-nums; line-height: 1.15; margin: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 18px var(--display); text-decoration: none; }
+  .brand svg { width: 24px; height: 24px; }
+  nav { display: flex; gap: 24px; font-size: 14px; color: var(--text-2); }
+  nav a { text-decoration: none; }
+  nav a:hover { color: var(--text); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 6px; font: 600 15px var(--ui); text-decoration: none; transition: background 160ms; }
+  .btn-main { background: var(--accent); color: var(--accent-ink); }
+  .btn-main:hover { background: var(--accent-hover); }
+  .btn-quiet { border: 1px solid var(--line); color: var(--text); background: var(--surface); }
+  .btn-quiet:hover { border-color: var(--text-3); }
+  .btn:focus-visible, nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .hero { padding: 64px 0 48px; display: grid; gap: 24px; max-width: 760px; }
+  .hero h1 { font-size: clamp(36px, 6vw, 60px); }
+  .hero p { font-size: 19px; color: var(--text-2); margin: 0; max-width: 620px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .fine { font-size: 13px; color: var(--text-3); }
+
+  .shot { margin: 16px 0 96px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  section { padding: 0 0 96px; }
+  .eyebrow { font-size: 14px; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  section > h2 { font-size: clamp(28px, 4vw, 40px); max-width: 680px; margin-bottom: 40px; }
+
+  /* contact sheet: each feature is a frame */
+  .sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .frame { background: var(--surface); padding: 24px; }
+  .frame .no { font: 500 12px var(--ui); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .frame h3 { font-size: 20px; margin: 8px 0; }
+  .frame p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; counter-reset: s; }
+  .steps div { border-top: 2px solid var(--text); padding-top: 16px; }
+  .steps h3 { font-size: 20px; margin-bottom: 8px; }
+  .steps p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--text-2); font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; }
+  tr.us { background: var(--accent-soft); }
+  .table-wrap { overflow-x: auto; }
+
+  details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+  details p { color: var(--text-2); margin: 12px 0 0; max-width: 720px; }
+
+  .cta { text-align: center; padding: 72px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 16px; justify-items: center; }
+  .cta h2 { font-size: clamp(28px, 4vw, 40px); }
+  .cta p { margin: 0; color: var(--text-2); }
+
+  footer { padding: 32px 0 48px; font-size: 13px; color: var(--text-3); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+  @media (max-width: 640px) { nav { display: none; } .hero { padding-top: 32px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1d211c"/><rect x="7" y="7" width="8" height="8" rx="1.5" fill="#86c79a"/><rect x="17" y="7" width="8" height="8" rx="1.5" fill="#807a73"/><rect x="7" y="17" width="8" height="8" rx="1.5" fill="#807a73"/><rect x="17" y="17" width="8" height="8" rx="1.5" fill="#807a73"/></svg>
+      ShaadiLens
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#compare">Compare</a>
+      <a href="#faq">Questions</a>
+      <a href="https://github.com/AdityaGaur77/wedding-photos-project">Source</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Cull a 3,000-frame wedding on your own PC, then hand the couple their album.</h1>
+    <p>ShaadiLens sorts every frame by ceremony, flags the blurry shots and the blinks, and picks the keeper from each burst. You make the final calls. Your photos never leave your computer.</p>
+    <div class="actions">
+      <a class="btn btn-main" href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-Setup.exe">Download for Windows</a>
+      <a class="btn btn-quiet" href="#how">See how it works</a>
+    </div>
+    <div class="fine">Free. Windows 10 and 11, 64-bit. 112 MB. No account, no subscription.</div>
+  </div>
+
+  <div class="shot">
+    <picture>
+      <source srcset="app-dark.jpg" media="(prefers-color-scheme: dark)">
+      <img src="app-light.jpg" width="800" height="500" alt="ShaadiLens showing a wedding as a contact sheet, with print scores, indoor and outdoor tags and frame numbers on each photo">
+    </picture>
+  </div>
+
+  <section id="how">
+    <div class="eyebrow">How it works</div>
+    <h2>Four steps from memory card to album.</h2>
+    <div class="steps">
+      <div><h3>Point it at the card</h3><p>Read a folder where it is. Nothing is copied, so a 50 GB wedding needs no extra space. RAW and iPhone HEIC files work.</p></div>
+      <div><h3>Let it score</h3><p>Every frame gets a print score from sharpness, exposure and faces. Bursts and near-duplicates are grouped for you.</p></div>
+      <div><h3>Cull fast</h3><p>F to keep, X to reject, 1 to 5 to rate. Or type "candid outdoor shots during mehendi" and get the best matches first.</p></div>
+      <div><h3>Deliver</h3><p>A 300 dpi album PDF for the lab, a gallery the couple picks favourites in, a ZIP by ceremony, or ratings for Lightroom.</p></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="eyebrow">Features</div>
+    <h2>Built for Indian weddings, from haldi to vidaai.</h2>
+    <div class="sheet">
+      <div class="frame"><div class="no">0001</div><h3>Sorted by ceremony</h3><p>Templates for Hindu North and South Indian, Nikah, Anand Karaj and church weddings. Rename or add ceremonies per wedding.</p></div>
+      <div class="frame"><div class="no">0002</div><h3>Closed eyes flagged</h3><p>Faces with shut eyes get a badge, so a blink in the family group is caught before the album.</p></div>
+      <div class="frame"><div class="no">0003</div><h3>Second shooter clocks</h3><p>Their camera was 40 minutes off? Enter the offset once. Every photo from that body moves on the timeline.</p></div>
+      <div class="frame"><div class="no">0004</div><h3>Who is who</h3><p>Faces are grouped on your PC. Name them Maa, Papa, Bua, and search "photos of Maa".</p></div>
+      <div class="frame"><div class="no">0005</div><h3>Shot list</h3><p>A must-have list for each wedding type, checked against what you already shot.</p></div>
+      <div class="frame"><div class="no">0006</div><h3>Client proofing</h3><p>Send one gallery file over WhatsApp. The couple taps their favourites and sends back a list. ShaadiLens marks them for you.</p></div>
+      <div class="frame"><div class="no">0007</div><h3>Print-ready album</h3><p>300 dpi A4 pages with 6, 2 or 1 photo per page, grouped by ceremony, with your watermark.</p></div>
+      <div class="frame"><div class="no">0008</div><h3>Works with Lightroom</h3><p>Export stars, rejects and favourites as .xmp sidecars and read them into your catalogue.</p></div>
+      <div class="frame"><div class="no">0009</div><h3>Backup in one file</h3><p>Save a whole wedding, with every rating and album, to one ZIP. Open it on another PC.</p></div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="eyebrow">Compare</div>
+    <h2>What you get, next to the usual tools.</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tool</th><th>Price</th><th>Where photos go</th><th>Indian ceremonies</th><th>Album and proofing</th></tr></thead>
+        <tbody>
+          <tr class="us"><td>ShaadiLens</td><td>Free</td><td>Stay on your PC</td><td>Built in</td><td>PDF album, proofing gallery, ZIP</td></tr>
+          <tr><td>Aftershoot</td><td>Yearly subscription</td><td>Culls on your PC</td><td>No</td><td>No</td></tr>
+          <tr><td>Imagen</td><td>Per photo or monthly</td><td>Uploaded for editing</td><td>No</td><td>No</td></tr>
+          <tr><td>Online gallery services</td><td>Subscription</td><td>Uploaded</td><td>Some</td><td>Galleries, not culling</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Paid tools do things ShaadiLens does not, such as AI retouching and colour editing. Prices and features change; check each tool's own site.</p>
+  </section>
+
+  <section id="faq">
+    <div class="eyebrow">Questions</div>
+    <h2>Before you install.</h2>
+    <details><summary>Do my photos get uploaded anywhere?</summary><p>No. Everything runs on your PC. The only exception is the optional Cloud AI captions, which you turn on yourself with your own key.</p></details>
+    <details><summary>Windows says "Windows protected your PC". Is that normal?</summary><p>Yes. The app is not code-signed yet, so SmartScreen does not know it. Click "More info", then "Run anyway".</p></details>
+    <details><summary>Does it change or delete my original files?</summary><p>No. When you read a folder in place, ShaadiLens never moves, edits or deletes those files.</p></details>
+    <details><summary>Will it pick the album for me?</summary><p>It suggests the best frames of each ceremony and hides weak burst frames and duplicates. You choose what goes in.</p></details>
+    <details><summary>Does it work on a Mac?</summary><p>Not as an installer yet. The source runs on any computer with Python 3.11.</p></details>
+    <details><summary>Where are my weddings stored?</summary><p>In %LOCALAPPDATA%\ShaadiLens\data. Uninstalling the app keeps them.</p></details>
+  </section>
+
+  <section>
+    <div class="cta">
+      <h2>Your next wedding, culled by Sunday.</h2>
+      <p>Free for Windows. Open source under the MIT license.</p>
+      <a class="btn btn-main" href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-Setup.exe">Download ShaadiLens</a>
+      <span class="fine">Prefer no installer? <a href="https://github.com/AdityaGaur77/wedding-photos-project/releases/latest/download/ShaadiLens-windows.zip">Get the portable ZIP</a>.</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>ShaadiLens 1.1.0</span>
+    <span><a href="https://github.com/AdityaGaur77/wedding-photos-project/releases">All releases</a> · <a href="https://github.com/AdityaGaur77/wedding-photos-project">Source code</a></span>
+  </footer>
+</div>
+</body>
+</html>
