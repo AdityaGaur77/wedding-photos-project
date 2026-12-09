@@ -45,7 +45,10 @@
       <div class="empty-hero">
         <h1>Cull a 3,000-frame wedding on this PC, then hand the couple their album</h1>
         <p class="empty-sub">ShaadiLens sorts every frame by ceremony, flags the blurry ones and the blinks, and picks the keepers. You make the final call, then export a print PDF, a proofing gallery or Lightroom ratings.</p>
-        <button class="btn-gold btn-big" id="emptyNewBtn">Start a wedding</button>
+        <div class="btn-row">
+          <button class="btn-gold btn-big" id="emptyNewBtn">Start a wedding</button>
+          <button class="btn-ghost btn-big" id="demoBtn">Load the demo wedding</button>
+        </div>
       </div>
       <ol class="how-row">
         <li class="how-card"><span class="how-num">1</span><h3>Bring in the cards</h3><p>Point it at the folder on your drive. Nothing is copied. Bursts, near-duplicates and second-shooter clocks are sorted out for you.</p></li>
@@ -326,6 +329,12 @@
             <div id="cloudProgress" class="cloud-progress hidden"><div class="cull-progress-bar" id="cloudBar" style="width:0%"></div><span id="cloudProgressText"></span></div>
           </div>
           <div class="panel">
+            <h3>Updates</h3>
+            <p class="muted">You have version <span id="appVersion">1.2.0</span>. Checking asks GitHub for the newest version. Nothing about your weddings is sent.</p>
+            <div class="btn-row"><button id="updateBtn" class="btn-ghost">Check for updates</button></div>
+            <p id="updateResult" class="muted"></p>
+          </div>
+          <div class="panel">
             <h3>Studio name and watermark</h3>
             <p class="muted">Printed on PDF album pages and on every proofing gallery image.</p>
             <label class="field">Watermark text<input id="setWatermark" class="text-input" placeholder="© Sharma Signature Films"></label>
@@ -387,7 +396,7 @@
   <div class="modal-card">
     <h2 id="npTitle">New wedding</h2>
     <div class="form-grid">
-      <label class="field">Wedding name<input id="npName" class="text-input" placeholder="Sharma–Kapoor wedding" required></label>
+      <label class="field">Wedding name<input id="npName" class="text-input" placeholder="Sharma and Kapoor wedding" required></label>
       <label class="field">Couple<input id="npCouple" class="text-input" placeholder="Rohit &amp; Ishani"></label>
       <label class="field">Date<input id="npDate" class="text-input" type="date"></label>
       <label class="field">Venue<input id="npVenue" class="text-input" placeholder="The Leela Palace, New Delhi"></label>

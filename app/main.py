@@ -30,7 +30,9 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 db.init_db()
-app = FastAPI(title="ShaadiLens", version="1.1.0")
+APP_VERSION = "1.2.0"
+RELEASES_API = "https://api.github.com/repos/AdityaGaur77/wedding-photos-project/releases/latest"
+app = FastAPI(title="ShaadiLens", version=APP_VERSION)
 
 # the app is a local-only tool; refuse to serve requests that arrive with an
 # unexpected Host header (blocks DNS-rebinding attacks from websites in the browser)
@@ -356,6 +358,71 @@ def _ingest_file(pid: int, src: str, filename: str, owned: bool) -> dict:
         if "UNIQUE constraint failed: photos.path" in msg:
             msg = "This file is already in another wedding"
         return {"filename": filename, "ok": False, "error": msg}
+
+
+DEMO_NAME = "Sharma & Kapoor (demo wedding)"
+DEMO_DIR = os.path.join(BASE_DIR, "sample_photos")
+DEMO_CEREMONIES = {"mehendi": "Mehendi", "sangeet": "Sangeet", "baraat": "Baraat",
+                   "ritual": "Wedding Ceremony (Pheras)", "portrait": "Pre-Wedding Shoot"}
+
+
+def _version_tuple(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+@app.get("/api/update-check")
+def update_check():
+    """Ask GitHub for the newest release. Runs only when the user presses the button."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(RELEASES_API, headers={"Accept": "application/vnd.github+json",
+                                                            "User-Agent": "ShaadiLens"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.loads(r.read().decode("utf-8"))
+    except Exception:
+        raise HTTPException(502, "Could not reach GitHub. Check your internet connection.")
+    latest = str(data.get("tag_name") or "").lstrip("v")
+    return {"current": APP_VERSION, "latest": latest, "url": data.get("html_url") or "",
+            "newer": bool(latest) and _version_tuple(latest) > _version_tuple(APP_VERSION)}
+
+
+@app.post("/api/demo")
+def load_demo():
+    """Create the demo wedding from sample_photos/, or return it if it exists already."""
+    with db.connect() as conn:
+        row = conn.execute("SELECT id FROM projects WHERE name=?", (DEMO_NAME,)).fetchone()
+    if row:
+        return {"id": row["id"], "created": False}
+    if not os.path.isdir(DEMO_DIR):
+        raise HTTPException(404, "The demo photos are not in this copy of ShaadiLens")
+    pid = create_project({"name": DEMO_NAME, "couple_names": "Rohit & Ishani Sharma",
+                          "wedding_date": "2026-02-14", "venue": "The Leela Palace, New Delhi",
+                          "wedding_type": "hindu-north", "photographer": "Sharma Signature Films"})["id"]
+    dest_dir = os.path.join(db.UPLOAD_DIR, str(pid))
+    os.makedirs(dest_dir, exist_ok=True)
+    with db.connect() as conn:
+        cer = {r["name"]: r["id"] for r in conn.execute(
+            "SELECT id, name FROM ceremonies WHERE project_id=?", (pid,))}
+    for name in sorted(os.listdir(DEMO_DIR)):
+        if not valid_image_ext(name):
+            continue
+        dest = os.path.join(dest_dir, f"{uuid.uuid4().hex[:12]}_{name}")
+        shutil.copy2(os.path.join(DEMO_DIR, name), dest)
+        r = _ingest_file(pid, dest, name, owned=True)
+        cname = next((c for k, c in DEMO_CEREMONIES.items() if k in name.lower()), None)
+        if r["ok"] and cname in cer:
+            with db.connect() as conn:
+                conn.execute("UPDATE photos SET ceremony_id=? WHERE id=?", (cer[cname], r["id"]))
+    with db.connect() as conn:
+        regroup_bursts(conn, pid)
+        album = conn.execute("SELECT id FROM albums WHERE project_id=? ORDER BY id LIMIT 1", (pid,)).fetchone()
+        if album:
+            top = conn.execute("SELECT id FROM photos WHERE project_id=? ORDER BY quality DESC LIMIT 10", (pid,))
+            for i, r in enumerate(top.fetchall()):
+                conn.execute("INSERT OR IGNORE INTO album_photos(album_id, photo_id, sort_order) VALUES(?,?,?)",
+                             (album["id"], r["id"], i))
+    automatch_shotlist(pid)
+    return {"id": pid, "created": True}
 
 
 @app.post("/api/projects/{pid}/upload")

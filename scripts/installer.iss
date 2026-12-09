@@ -1,7 +1,7 @@
 ; Inno Setup 6 script. Built by scripts\build_windows.ps1 after PyInstaller.
 [Setup]
 AppName=ShaadiLens
-AppVersion=1.1.0
+AppVersion=1.2.0
 AppPublisher=ShaadiLens
 DefaultDirName={autopf}\ShaadiLens
 DefaultGroupName=ShaadiLens
@@ -12,6 +12,7 @@ SolidCompression=yes
 PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\ShaadiLens.exe
+SetupIconFile=shaadilens.ico
 
 [Files]
 Source: "..\dist\ShaadiLens\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion

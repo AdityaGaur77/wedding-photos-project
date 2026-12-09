@@ -188,7 +188,7 @@ def build_share_html(cover: dict, sections: list, watermark: str = "", max_px: i
     parts = [
         "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>",
         "<meta name='viewport' content='width=device-width, initial-scale=1'>",
-        f"<title>{esc(couple)} — Wedding Album</title>",
+        f"<title>{esc(couple)}: wedding album</title>",
         "<style>",
         "body{margin:0;background:#171010;color:#f5ead9;font-family:Georgia,'Times New Roman',serif;}",
         "header{text-align:center;padding:56px 20px 30px;background:linear-gradient(160deg,#3a0a14,#1d090d);border-bottom:2px solid #d4af37;}",
@@ -222,7 +222,7 @@ def build_share_html(cover: dict, sections: list, watermark: str = "", max_px: i
         "</style></head><body>",
         f"<header><div class='gold'>The Wedding Album</div><h1>{esc(couple)}</h1>",
         f"<div class='gold'>{esc(cover.get('wedding_date') or '')}{(' · ' + esc(cover['venue'])) if cover.get('venue') else ''}</div>",
-        "<div class='proof-hint'>Tap any photo to mark it as one you love — your photographer receives your favourites.</div></header>",
+        "<div class='proof-hint'>Tap the photos you love. When you are done, send your picks to your photographer.</div></header>",
     ]
     for section in sections:
         if not section["photos"]:
@@ -242,7 +242,7 @@ def build_share_html(cover: dict, sections: list, watermark: str = "", max_px: i
                 continue
             parts.append(
                 f"<div class='card' data-name=\"{esc(fname)}\" data-id=\"{pid}\">"
-                f"<img loading='lazy' src='data:image/jpeg;base64,{b64}' alt='{esc(section['name'])} — {esc(fname)}'>"
+                f"<img loading='lazy' src='data:image/jpeg;base64,{b64}' alt='{esc(section['name'])}, {esc(fname)}'>"
                 f"<div class='view' role='button' aria-label='View larger'><svg viewBox='0 0 24 24'><path d='M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5C21.3 7.6 17 4.5 12 4.5zm0 12.2a4.7 4.7 0 1 1 0-9.4 4.7 4.7 0 0 1 0 9.4z'/></svg></div>"
                 f"<div class='tick'><svg viewBox='0 0 24 24'><path d='M9.5 16.2 5.8 12.5l-1.8 1.8 5.5 5.5 12-12-1.8-1.8z' fill='#2d1c05'/></svg></div>"
                 f"<div class='cap'>{esc(fname)}</div></div>"
@@ -281,7 +281,7 @@ def build_share_html(cover: dict, sections: list, watermark: str = "", max_px: i
         "document.getElementById('selClear').onclick = function(){ selected.clear(); refresh(); };\n"
         "function buildList(){\n"
         "  var items = Array.from(selected).sort();\n"
-        "  var lines = [COUPLE + ' — favourite photos', DATE, ''];\n"
+        "  var lines = [COUPLE + ': favourite photos', DATE, ''];\n"
         "  items.forEach(function(n, i){ lines.push((i+1) + '. ' + n); });\n"
         "  lines.push('', '(' + items.length + ' photos)');\n"
         "  return lines.join('\\n');\n"
@@ -293,12 +293,12 @@ def build_share_html(cover: dict, sections: list, watermark: str = "", max_px: i
         "  a.href = URL.createObjectURL(blob);\n"
         "  a.download = COUPLE + ' - album picks.txt';\n"
         "  document.body.appendChild(a); a.click(); document.body.removeChild(a);\n"
-        "  showToast('Saved ' + selected.size + ' picks — send the file to your photographer');\n"
+        "  showToast('Saved ' + selected.size + ' picks. Send the file to your photographer.');\n"
         "};\n"
         "document.getElementById('selCopy').onclick = function(){\n"
         "  if (!selected.size) { showToast('Tap photos to mark favourites first'); return; }\n"
         "  var txt = buildList();\n"
-        "  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function(){ showToast('Pick list copied — paste it in WhatsApp/email'); }); }\n"
+        "  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function(){ showToast('Pick list copied. Paste it into WhatsApp or email.'); }); }\n"
         "  else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Pick list copied'); } catch(e) { showToast('Copy failed'); } document.body.removeChild(ta); }\n"
         "};\n"
         "refresh();\n"

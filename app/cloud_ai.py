@@ -92,10 +92,10 @@ def analyze_photo_cloud(path: str, settings: dict = None, thumb_bytes: bytes = N
                 thumb_bytes = f.read()
         result = _call_vision_api(settings, thumb_bytes)
     except urllib.error.HTTPError as e:
-        reason = {401: "401 Unauthorized — check the API key",
-                  403: "403 Forbidden — key lacks access to this model",
-                  404: "404 — model or base URL not found",
-                  429: "429 rate-limited — slow down / retry later"}.get(e.code, f"HTTP {e.code}")
+        reason = {401: "401 Unauthorized: check the API key",
+                  403: "403 Forbidden: this key cannot use the model",
+                  404: "404: model or base URL not found",
+                  429: "429: too many requests, try again in a minute"}.get(e.code, f"HTTP {e.code}")
         raise CloudAIError(reason) from e
     except (TimeoutError, urllib.error.URLError) as e:
         raise CloudAIError(f"network error: {e}") from e

@@ -9,6 +9,8 @@ if (-not (Test-Path "models\face_recognition_sface_2021dec.onnx")) { py -3.11 sc
 py -3.11 -m PyInstaller --noconfirm --clean --onedir --name ShaadiLens `
   --add-data "static;static" `
   --add-data "models;models" `
+  --add-data "sample_photos;sample_photos" `
+  --icon scripts\shaadilens.ico `
   --collect-all cv2 `
   --collect-submodules uvicorn `
   --hidden-import pillow_heif `
@@ -23,6 +25,7 @@ if ($iscc) {
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
   Write-Host "Installer: dist\ShaadiLens-Setup.exe"
 } else {
-  Compress-Archive -Force -Path dist\ShaadiLens -DestinationPath dist\ShaadiLens-windows.zip
-  Write-Host "Inno Setup 6 not found, so no Setup.exe. Portable build: dist\ShaadiLens-windows.zip"
+  Write-Host "Inno Setup 6 not found, so no Setup.exe."
 }
+Compress-Archive -Force -Path dist\ShaadiLens -DestinationPath dist\ShaadiLens-windows.zip
+Write-Host "Portable build: dist\ShaadiLens-windows.zip"

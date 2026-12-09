@@ -6,12 +6,12 @@ Everything runs on your PC. Photos are never uploaded anywhere unless you turn o
 
 ![Platform](https://img.shields.io/badge/platform-Windows%20desktop-24211f)
 ![Privacy](https://img.shields.io/badge/photos-stay%20on%20your%20PC-e3a33b)
-![Version](https://img.shields.io/badge/version-1.1.0-e3a33b)
+![Version](https://img.shields.io/badge/version-1.2.0-e3a33b)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 ## Install
 
-Download `ShaadiLens-Setup.exe` from the releases page and run it. You do not need Python. ShaadiLens opens in your browser at http://127.0.0.1:8471, and your weddings are stored in `%LOCALAPPDATA%\ShaadiLens\data`. Uninstalling keeps them.
+Download `ShaadiLens-Setup.exe` from the releases page and run it. You do not need Python. ShaadiLens opens in your browser at http://127.0.0.1:8471, and your weddings are stored in `%LOCALAPPDATA%\ShaadiLens\data`. Uninstalling keeps them. Press Load the demo wedding on the first screen to try every feature with 22 sample frames. To update, open Settings in any wedding and press Check for updates.
 
 To build the installer yourself, install Python 3.11 and (for the Setup.exe) Inno Setup 6, then run:
 
@@ -19,7 +19,7 @@ To build the installer yourself, install Python 3.11 and (for the Setup.exe) Inn
 powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 ```
 
-Without Inno Setup the script makes a portable `dist\ShaadiLens-windows.zip` instead.
+The script also makes a portable `dist\ShaadiLens-windows.zip`. Without Inno Setup you get only the zip.
 
 ## Run from source
 
@@ -111,7 +111,7 @@ py -3.11 -m pip install pytest httpx
 py -3.11 -m pytest tests -q
 ```
 
-65 tests cover the image analysis, search, face grouping and merges, RAW import, folder import, camera clocks, closed eyes, background jobs, backup and restore, the PDF, ZIP, XMP and gallery exports, and the API from upload to export. They run against a temporary data folder.
+67 tests cover the image analysis, search, face grouping and merges, RAW import, folder import, camera clocks, closed eyes, background jobs, backup and restore, the demo wedding, the PDF, ZIP, XMP and gallery exports, and the API from upload to export. They run against a temporary data folder.
 
 ```
 ShaadiLens/

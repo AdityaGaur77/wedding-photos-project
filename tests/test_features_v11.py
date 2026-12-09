@@ -152,3 +152,20 @@ def test_print_pdf_is_300dpi_and_layouts_change_page_count(tmp_path):
     assert len(export.build_pages(cover, sections, layout="pair")) == 4
     pdf = export.build_pdf(cover, sections, dpi=300, layout="pair")
     assert pdf[:5] == b"%PDF-"
+
+
+def test_demo_wedding_loads_once(client):
+    r1 = client.post("/api/demo")
+    assert r1.status_code == 200 and r1.json()["created"]
+    pid = r1.json()["id"]
+    photos = client.get(f"/api/projects/{pid}/photos").json()
+    assert len(photos) >= 20
+    assert any(p.get("ceremony_id") for p in photos)
+    r2 = client.post("/api/demo")
+    assert r2.json() == {"id": pid, "created": False}
+
+
+def test_version_compare():
+    from app.main import _version_tuple
+    assert _version_tuple("1.10.0") > _version_tuple("1.9.2")
+    assert _version_tuple("v1.2.0") == (1, 2, 0)

@@ -97,6 +97,8 @@ function fillWeddingTypes() {
 function wireStaticEvents() {
   $('#newProjectBtn').onclick = () => $('#newProjectModal').classList.remove('hidden');
   $('#emptyNewBtn').onclick = () => $('#newProjectModal').classList.remove('hidden');
+  $('#demoBtn').onclick = loadDemo;
+  $('#updateBtn').onclick = checkForUpdates;
   $('#npCancel').onclick = () => $('#newProjectModal').classList.add('hidden');
   $('#npCreate').onclick = createProject;
   $('#editProjectBtn').onclick = openEditProject;
@@ -1738,4 +1740,31 @@ function cycleTheme() {
   else document.documentElement.dataset.theme = next;
   try { if (next === 'system') localStorage.removeItem('shaadilens-theme'); else localStorage.setItem('shaadilens-theme', next); } catch (_) {}
   syncThemeButton();
+}
+
+
+/* ================= demo wedding + updates ================= */
+async function loadDemo() {
+  const btn = $('#demoBtn');
+  btn.disabled = true; btn.textContent = 'Reading 22 sample photos...';
+  try {
+    const r = await api('/api/demo', { method: 'POST' });
+    await loadProjects();
+    await selectProject(r.id);
+  } catch (e) { toast('Could not load the demo: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Load the demo wedding'; }
+}
+
+async function checkForUpdates() {
+  const out = $('#updateResult');
+  out.textContent = 'Checking...';
+  try {
+    const r = await api('/api/update-check');
+    $('#appVersion').textContent = r.current;
+    if (r.newer) {
+      out.innerHTML = `Version ${esc(r.latest)} is out. <a href="${esc(r.url)}" target="_blank" rel="noopener">Download it from GitHub</a>, then run the installer. Your weddings stay.`;
+    } else {
+      out.textContent = `You have the newest version (${r.current}).`;
+    }
+  } catch (e) { out.textContent = e.message; }
 }
