@@ -1,4 +1,4 @@
-/* ShaadiLens — frontend logic */
+/* ShaadiLens frontend */
 'use strict';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -107,7 +107,22 @@ function wireStaticEvents() {
   $('#scClose').onclick = () => $('#shortcutsModal').classList.add('hidden');
 
   $('#uploadBtn').onclick = () => $('#fileInput').click();
-  $('#emptyUploadBtn').onclick = () => $('#fileInput').click();
+  $('#emptyUploadBtn').onclick = openFolderModal;
+  $('#importFolderBtn').onclick = openFolderModal;
+  $('#folderCancel').onclick = () => $('#folderModal').classList.add('hidden');
+  $('#folderStart').onclick = startFolderImport;
+  $('#folderPath').addEventListener('keydown', e => { if (e.key === 'Enter') startFolderImport(); });
+  $('#camerasBtn').onclick = openCamerasModal;
+  $('#camerasClose').onclick = () => $('#camerasModal').classList.add('hidden');
+  $('#cameraRows').addEventListener('change', onCameraOffsetChange);
+  $('#backupBtn').onclick = backupProject;
+  $('#backupBtn2').onclick = backupProject;
+  $('#restoreBtn').onclick = () => $('#restoreInput').click();
+  $('#restoreInput').addEventListener('change', onRestoreChosen);
+  // close a <details> menu after a pick, and when clicking anywhere else
+  document.addEventListener('click', e => {
+    $$('details.menu[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu-list button')) d.open = false; });
+  });
   $('#fileInput').addEventListener('change', onFilesChosen);
 
   $$('.tab').forEach(t => t.addEventListener('click', () => setActiveTab(t.dataset.tab)));
@@ -158,7 +173,7 @@ function wireStaticEvents() {
   $('#albumGrid').addEventListener('click', onAlbumGridClick);
   $('#albumNameInput').addEventListener('change', renameAlbum);
   $('#deleteAlbumBtn').onclick = deleteAlbum;
-  $('#exportPdfBtn').onclick = () => currentAlbumId() && (window.location = `/api/albums/${currentAlbumId()}/export.pdf`);
+  $('#exportPdfBtn').onclick = exportAlbumPdf;
   $('#exportShareBtn').onclick = () => currentAlbumId() && (window.location = `/api/albums/${currentAlbumId()}/share.html`);
   $('#exportZipBtn').onclick = () => currentAlbumId() && (window.location = `/api/albums/${currentAlbumId()}/export.zip`);
 
@@ -194,7 +209,7 @@ function wireStaticEvents() {
 
   // people tab
   $('#scanFacesBtn').onclick = () => startFaceScan(false);
-  $('#rescanFacesBtn').onclick = () => { if (confirm('Re-scan everything from scratch? Face photos will be re-detected and ALL person names will be reset (this cannot be undone).')) startFaceScan(true); };
+  $('#rescanFacesBtn').onclick = () => { if (confirm('Scan every photo again from scratch? All person names will be cleared, and this cannot be undone.')) startFaceScan(true); };
   $('#peopleGrid').addEventListener('click', onPeopleGridClick);
   $('#peopleGrid').addEventListener('change', onPeopleLabelChange);
   $('#clearPersonFilter').onclick = clearPersonFilter;
@@ -286,7 +301,7 @@ async function createProject() {
     ['npName', 'npCouple', 'npDate', 'npVenue', 'npPhotographer'].forEach(id2 => { $('#' + id2).value = ''; });
     await loadProjects();
     await selectProject(id);
-    toast('Wedding created — upload the photos!');
+    toast('Wedding created. Add its photos next.');
   } catch (e) { toast('Could not create: ' + e.message); }
 }
 
@@ -305,6 +320,7 @@ async function selectProject(id) {
   setActiveTab('photos');
   await loadPhotos();
   renderProjectList();
+  resumeJobs(id);
 }
 
 async function refreshProjectHero() {
@@ -338,7 +354,7 @@ function fillCeremonyFilters() {
   const mkOpts = sel => {
     sel.innerHTML = ['<option value="">Assign ceremony…</option>']
       .concat(ceremonies.map(c => `<option value="${c.id}">${esc(c.name)}</option>`))
-      .concat(['<option value="-2">— Clear assignment —</option>']).join('');
+      .concat(['<option value="-2">No ceremony</option>']).join('');
   };
   mkOpts($('#bulkCeremony'));
   $('#lbCeremony').innerHTML = ['<option value="">Unassigned</option>']
@@ -411,9 +427,11 @@ function onSearchInput() {
 }
 
 const qualityClass = q => q >= 66 ? 'q-hi' : q >= 38 ? 'q-mid' : 'q-low';
-const sceneBadge = s => s === 'outdoor' ? 'OUT' : s === 'indoor' ? 'IN' : '?';
+const sceneBadge = s => s === 'outdoor' ? 'outdoor' : s === 'indoor' ? 'indoor' : 'unsure';
 
-function renderCard(p) {
+function renderCard(p, i) {
+  const idx = Number.isInteger(i) ? i : state.photos.findIndex(x => x.id === p.id);
+  const frame = idx >= 0 ? String(idx + 1).padStart(4, '0') : '';
   return `
     <div class="photo-card ${state.selection.has(p.id) ? 'selected' : ''} ${p.rejected ? 'rejected' : ''} ${p.favorite ? 'faved' : ''}" data-id="${p.id}" tabindex="0" role="checkbox" aria-checked="${state.selection.has(p.id)}" aria-label="${esc(p.filename)}">
       <img loading="lazy" src="/api/photos/${p.id}/thumb" alt="${esc(p.filename)}">
@@ -423,7 +441,8 @@ function renderCard(p) {
           <span class="badge badge-scene">${sceneBadge(p.scene)}</span>
           ${p.faces ? `<span class="badge">${p.faces} ${p.faces === 1 ? 'face' : 'faces'}</span>` : ''}
           ${p.smiling_faces ? `<span class="badge">smile</span>` : ''}
-          ${p.burst_best ? `<span class="badge badge-burst">BURST PICK</span>` : ''}
+          ${p.closed_eyes ? `<span class="badge badge-eyes">eyes closed</span>` : ''}
+          ${p.burst_best ? `<span class="badge badge-burst">burst pick</span>` : ''}
         </div>
         <button class="select-dot" data-select="1" aria-label="Select">
           <svg viewBox="0 0 24 24" width="14" height="14"><path d="M9.5 16.2 5.8 12.5l-1.8 1.8 5.5 5.5 12-12-1.8-1.8z" fill="currentColor" stroke="#14100e" stroke-width="1.2"/></svg>
@@ -431,7 +450,7 @@ function renderCard(p) {
       </div>
       <svg class="fav-flag" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.6 8.4 3.4 5 7.2 5c2 0 3.6 1 4.8 2.6C13.2 6 14.8 5 16.8 5c3.8 0 6.6 3.4 5.2 6.7-2.5 4.4-10 9.3-10 9.3z" fill="#d4af37" stroke="#2d1c05" stroke-width="1"/></svg>
       <div class="card-bottom">
-        <span class="card-name">${esc(p.filename)}</span>
+        <span class="card-name">${frame ? `<span class="frame-no">${frame}</span>` : ''}${esc(p.filename)}</span>
         <div class="card-actions">
           <button class="icon-btn ${p.favorite ? 'on' : ''}" data-fav="1" title="Favourite (F)"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.6 8.4 3.4 5 7.2 5c2 0 3.6 1 4.8 2.6C13.2 6 14.8 5 16.8 5c3.8 0 6.6 3.4 5.2 6.7-2.5 4.4-10 9.3-10 9.3z" fill="currentColor"/></svg></button>
           <button class="icon-btn ${p.rejected ? 'reject-on' : ''}" data-reject="1" title="Reject (X)"><svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z" fill="currentColor"/></svg></button>
@@ -667,7 +686,7 @@ function drawHistogram(sourceImg) {
 function syncLightboxPanel() {
   const p = currentPhoto(); if (!p) return;
   $('#lbFilename').textContent = p.filename;
-  $('#lbCaption').textContent = p.caption || 'No AI caption yet — enable Cloud AI in Settings to auto-describe this shot.';
+  $('#lbCaption').textContent = p.caption || 'No caption. Cloud AI in Settings can write one.';
   $('#lbQFill').style.width = `${Math.round(p.quality)}%`;
   $('#lbQNum').textContent = Math.round(p.quality);
   $('#lbCeremony').value = p.ceremony_id ?? '';
@@ -682,7 +701,8 @@ function syncLightboxPanel() {
   ].filter(Boolean).map(l => `<div>${esc(l)}</div>`).join('');
   $('#lbBadges').innerHTML = [
     `<span class="badge ${p.scene === 'outdoor' ? 'badge-scene' : ''}">${esc(p.scene)}${p.scene_confidence ? ` · ${Math.round(p.scene_confidence * 100)}%` : ''}</span>`,
-    p.burst_group ? `<span class="badge badge-burst">burst #${p.burst_group}${p.burst_best ? ' · best' : ''}</span>` : '',
+    p.closed_eyes ? `<span class="badge badge-eyes">eyes closed, check faces</span>` : '',
+    p.burst_group ? `<span class="badge badge-burst">burst ${p.burst_group}${p.burst_best ? ', best frame' : ''}</span>` : '',
     ...(p.palette || []).slice(0, 5).map(c => `<span class="badge" style="background:${esc(c)};border:none;color:transparent">●</span>`),
   ].join('');
   $('#lbTags').innerHTML = (p.tags || []).map(t =>
@@ -777,7 +797,7 @@ async function uploadFiles(files) {
   const total = files.length;
   const uploadBtn = $('#uploadBtn');
   uploadBtn.disabled = true;
-  toast(`Uploading ${total} photo${total === 1 ? '' : 's'} — AI is analysing each batch…`, 8000);
+  toast(`Uploading ${total} photo${total === 1 ? '' : 's'}. Each batch is scored as it lands.`, 8000);
   let done = 0, failed = 0, skipped = 0, batches = 0;
   try {
     for (let i = 0; i < total; i += UPLOAD_BATCH_SIZE) {
@@ -786,7 +806,7 @@ async function uploadFiles(files) {
       const res = await uploadBatchXhr(state.currentProjectId, batch, frac => {
         const overall = Math.round(((batchBase + frac * batch.length) / total) * 100);
         $('#cullBar').style.width = overall + '%';
-        $('#gridInfo').textContent = `Uploading… ${Math.min(total, i + batch.length)}/${total} — AI is analysing`;
+        $('#gridInfo').textContent = `Uploading ${Math.min(total, i + batch.length)} of ${total}`;
       });
       done += res.uploaded || 0;
       for (const r of (res.results || [])) {
@@ -810,7 +830,7 @@ async function findDuplicates() {
   if (!state.currentProjectId) return;
   try {
     const { pairs, count } = await api(`/api/projects/${state.currentProjectId}/duplicates`);
-    if (!count) { toast('No near-duplicates found — this set looks clean'); return; }
+    if (!count) { toast('No near-duplicates found'); return; }
     if (confirm(`Found ${count} near-duplicate pair${count === 1 ? '' : 's'}. Reject the weaker frame in each pair?`)) {
       const dropIds = pairs.map(p => p.drop_id);
       await api(`/api/projects/${state.currentProjectId}/reject-duplicates`, { method: 'POST', body: JSON.stringify({ ids: dropIds }) });
@@ -835,7 +855,7 @@ async function openAutoSort() {
           <div>${c.count} photos · avg quality ${c.avg_quality}</div>
         </div>
         <select class="select cluster-assign">
-          <option value="">— Skip —</option>
+          <option value="">Skip</option>
           ${ceremonies.map(cer => `<option value="${cer.id}">${esc(cer.name)}</option>`).join('')}
         </select>
       </div>`).join('');
@@ -872,7 +892,7 @@ async function startCullSession() {
   $('#searchNote').textContent = '';
   await loadPhotos();
   if (!state.photos.length) {
-    toast('Nothing left to cull — every photo has been reviewed');
+    toast('Every photo has been reviewed');
     return;
   }
   state.cullMode = true;
@@ -891,7 +911,7 @@ function openBurstModal() {
   burstGroupsCache = Object.values(groups).map(g =>
     [...g].sort((a, b) => (b.burst_best - a.burst_best) || (b.quality - a.quality)));
   if (!burstGroupsCache.length) {
-    toast('No bursts detected yet — bursts are grouped when photos are shot within 2.5s');
+    toast('No bursts. A burst is frames from one camera within 2.5 seconds.');
     return;
   }
   renderBurstGroups();
@@ -950,7 +970,7 @@ async function rejectAllNonBest() {
     const best = g.find(p => p.burst_best) || g[0];
     return g.filter(p => p.id !== best.id && !p.rejected).map(p => p.id);
   });
-  if (!ids.length) { toast('Nothing left to reject — every burst is already culled'); return; }
+  if (!ids.length) { toast('Every burst is already culled'); return; }
   await rejectBurstFrames(ids);
   $('#burstModal').classList.add('hidden');
 }
@@ -998,34 +1018,10 @@ function renderPeople() {
 }
 
 async function startFaceScan(force) {
-  const btn = $('#scanFacesBtn');
-  btn.disabled = true;
-  $('#faceProgress').classList.remove('hidden');
-  $('#faceProgressText').classList.remove('hidden');
-  const textEl = $('#faceProgressText').firstElementChild;
-  let done = 0, total = null;
   try {
-    for (;;) {
-      const res = await api(`/api/projects/${state.currentProjectId}/persons/scan`, {
-        method: 'POST', body: JSON.stringify({ limit: 25, force }),
-      });
-      done += res.processed;
-      if (total === null) total = res.total_scanned + res.remaining;
-      const remaining = res.remaining;
-      $('#faceBar').style.width = total ? `${Math.round((done / total) * 100)}%` : '100%';
-      textEl.textContent = remaining > 0
-        ? `Scanning faces… ${done} done · ${remaining} remaining`
-        : `Scan complete — ${res.people != null ? res.people + ' people found' : done + ' photos processed'}`;
-      force = false;
-      if (remaining === 0 || res.processed === 0) break;
-    }
-    await loadPeople();
-  } catch (e) {
-    toast('Face scan stopped: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    setTimeout(() => { $('#faceProgress').classList.add('hidden'); $('#faceProgressText').classList.add('hidden'); }, 2500);
-  }
+    const job = await api(`/api/projects/${state.currentProjectId}/jobs/faces`, { method: 'POST', body: JSON.stringify({ force }) });
+    trackJob(job);
+  } catch (e) { toast('Face scan did not start: ' + e.message); }
 }
 
 function onPeopleGridClick(e) {
@@ -1053,7 +1049,7 @@ function onPeopleLabelChange(e) {
     const tgt = state.persons.find(p => p.id === targetId);
     const sName = (src && src.label) || `Person #${sourceId}`;
     const tName = (tgt && tgt.label) || `Person #${targetId}`;
-    if (!confirm(`Merge “${sName}” into “${tName}”? Face matches move into ${tName} — this survives re-scans.`)) {
+    if (!confirm(`Merge “${sName}” into “${tName}”? Its faces move into ${tName}, and this holds after a new scan.`)) {
       mergeSel.value = '';
       return;
     }
@@ -1218,7 +1214,7 @@ async function bestGroupClick(e) {
 async function addBestPicksToAlbum() {
   await ensureAlbumsLoaded();
   const ids = $$('#bestGroups .photo-card').map(c => +c.dataset.id);
-  if (!ids.length) { toast('Run “Pick best” first'); return; }
+  if (!ids.length) { toast('Press Pick first'); return; }
   const target = state.albums[0];
   if (!target) { toast('Create an album first (Albums tab)'); return; }
   await addPhotosToAlbum(target.id, ids, target.name);
@@ -1401,7 +1397,7 @@ async function addShotlistItem() {
 
 async function automatchShotlist() {
   const { matched } = await api(`/api/projects/${state.currentProjectId}/shotlist/automatch`, { method: 'POST' });
-  toast(matched ? `AI auto-matched ${matched} must-have shots` : 'No new matches yet — upload more photos');
+  toast(matched ? `Matched ${matched} shots from the list` : 'No new matches. Add more photos and try again.');
   loadShotlist();
 }
 
@@ -1446,7 +1442,7 @@ async function loadSettings() {
   const s = await api('/api/settings');
   $('#setApiBase').value = s.api_base || '';
   $('#setApiKey').value = '';
-  $('#setApiKey').placeholder = s.has_key ? `Saved (${s.api_key}) — type to replace` : 'sk-…';
+  $('#setApiKey').placeholder = s.has_key ? `Saved (${s.api_key}). Type to replace` : 'sk-…';
   $('#setModel').value = s.vision_model || 'gpt-4o-mini';
   $('#setWatermark').value = s.watermark || '';
   $('#setPhotographer').value = s.photographer || '';
@@ -1472,12 +1468,12 @@ async function saveSettings() {
 async function testConnection() {
   await saveSettings();
   const res = await api('/api/settings/test', { method: 'POST' });
-  toast(res.ok ? '✓ Connected to your AI endpoint' : `Connection failed: ${res.error}`);
+  toast(res.ok ? 'Connected to your endpoint' : `Connection failed: ${res.error}`);
 }
 
 async function clearKey() {
   await api('/api/settings', { method: 'POST', body: JSON.stringify({ clear_key: true }) });
-  toast('API key removed — app is fully offline now');
+  toast('API key removed. ShaadiLens is fully offline now.');
   loadSettings();
 }
 
@@ -1499,7 +1495,7 @@ async function runCloudAnalysis() {
       if (res.analyzed === 0 && res.remaining === 0) break;
       if (res.analyzed === 0) break; // endpoint down — stop looping
     }
-    toast(`AI analysis complete — ${totalAnalyzed} photos captioned`);
+    toast(`${totalAnalyzed} photos captioned`);
     loadPhotos();
   } catch (e) {
     toast('Cloud analysis stopped: ' + e.message);
@@ -1575,7 +1571,153 @@ function onKeydown(e) {
   }
   if (key === 'u') { e.preventDefault(); $('#fileInput').click(); }
   if (key === 'e') {
-    if (state.currentAlbumId) window.location = `/api/albums/${state.currentAlbumId}/export.pdf`;
+    if (state.currentAlbumId) exportAlbumPdf();
     else toast('Open an album first, then press E to export its PDF');
   }
+}
+
+
+/* ================= background jobs ================= */
+const JOB_LABELS = { import: 'Reading folder', faces: 'Scanning faces', eyes: 'Checking for closed eyes' };
+const trackedJobs = new Set();
+
+async function resumeJobs(pid) {
+  $('#jobsBar').innerHTML = '';
+  $('#jobsBar').classList.add('hidden');
+  try {
+    const list = await api(`/api/projects/${pid}/jobs`);
+    list.filter(j => j.status === 'running').forEach(trackJob);
+    // photos added before the closed-eye check existed get checked once, quietly
+    trackJob(await api(`/api/projects/${pid}/jobs/eyes`, { method: 'POST' }));
+  } catch (e) { console.error(e); }
+}
+
+function jobRow(job) {
+  let row = document.getElementById('job-' + job.id);
+  if (!row) {
+    row = document.createElement('div');
+    row.id = 'job-' + job.id;
+    row.className = 'job-row';
+    row.innerHTML = '<span class="job-name"></span><div class="job-track"><div class="job-fill"></div></div><span class="job-count"></span>';
+    $('#jobsBar').appendChild(row);
+    $('#jobsBar').classList.remove('hidden');
+  }
+  return row;
+}
+
+function renderJob(job) {
+  if (job.status !== 'running' && !job.total) { document.getElementById('job-' + job.id)?.remove(); return; }
+  const row = jobRow(job);
+  row.classList.toggle('done', job.status === 'done');
+  row.classList.toggle('failed', job.status === 'failed');
+  row.querySelector('.job-name').textContent = JOB_LABELS[job.kind] || job.kind;
+  row.querySelector('.job-fill').style.width = job.total ? `${Math.round((job.done / job.total) * 100)}%` : '0%';
+  row.querySelector('.job-count').textContent =
+    job.status === 'failed' ? 'Stopped: ' + job.error
+    : job.status === 'done' ? (job.message || 'Done')
+    : `${job.done.toLocaleString()} of ${job.total ? job.total.toLocaleString() : '…'}`;
+}
+
+async function trackJob(job) {
+  if (!job || trackedJobs.has(job.id)) return;
+  trackedJobs.add(job.id);
+  const pid = job.project_id;
+  let lastDone = job.done;
+  renderJob(job);
+  while (job.status === 'running') {
+    await new Promise(r => setTimeout(r, 1000));
+    try { job = await api(`/api/jobs/${job.id}`); } catch (e) { job = { ...job, status: 'failed', error: e.message }; }
+    if (state.currentProjectId !== pid) { trackedJobs.delete(job.id); return; }
+    renderJob(job);
+    // new photos from a folder read show up as they land, every 50 or so
+    if (job.kind === 'import' && job.done - lastDone >= 50) { lastDone = job.done; loadPhotos(); }
+  }
+  trackedJobs.delete(job.id);
+  if (state.currentProjectId !== pid) return;
+  if (job.status === 'done' && job.kind === 'import') {
+    const r = job.result || {};
+    if (r.failed) toast(`${r.failed} file${r.failed === 1 ? '' : 's'} could not be read. First one: ${(r.errors || [])[0] || ''}`, 8000);
+  }
+  if (job.status === 'done' && job.kind === 'faces') loadPeople();
+  if (job.status === 'done') { await loadProjects(); await refreshProjectHero(); loadPhotos(); }
+  setTimeout(() => {
+    document.getElementById('job-' + job.id)?.remove();
+    if (!$('#jobsBar').children.length) $('#jobsBar').classList.add('hidden');
+  }, 6000);
+}
+
+/* ================= folder import ================= */
+function openFolderModal() {
+  $('#folderModal').classList.remove('hidden');
+  $('#folderPath').focus();
+}
+
+async function startFolderImport() {
+  const path = $('#folderPath').value.trim();
+  if (!path) { $('#folderPath').focus(); return; }
+  try {
+    const job = await api(`/api/projects/${state.currentProjectId}/import-folder`, { method: 'POST', body: JSON.stringify({ path }) });
+    $('#folderModal').classList.add('hidden');
+    setActiveTab('photos');
+    trackJob(job);
+  } catch (e) { toast(e.message, 6000); }
+}
+
+/* ================= camera clocks ================= */
+async function openCamerasModal() {
+  const rows = await api(`/api/projects/${state.currentProjectId}/cameras`);
+  $('#cameraRows').innerHTML = rows.map(c => `
+    <div class="camera-row">
+      <div>
+        <div class="camera-name">${esc(c.body || 'Camera not recorded')}</div>
+        <div class="camera-meta">${c.photos.toLocaleString()} photos${c.first ? `, ${esc(fmtTime(c.first))} to ${esc(fmtTime(c.last))}` : ''}</div>
+      </div>
+      <label class="camera-offset">Clock is off by
+        <input class="text-input" type="number" step="1" value="${Math.round(c.offset_seconds / 60)}" data-body="${esc(c.body)}" aria-label="Minutes to add for ${esc(c.body || 'unknown camera')}">
+        minutes
+      </label>
+    </div>`).join('') || '<p class="muted">No photos yet.</p>';
+  $('#camerasModal').classList.remove('hidden');
+}
+
+async function onCameraOffsetChange(e) {
+  const input = e.target.closest('input[data-body]'); if (!input) return;
+  const minutes = parseInt(input.value, 10);
+  if (Number.isNaN(minutes)) { toast('Enter whole minutes, for example 12 or -90'); return; }
+  try {
+    const r = await api(`/api/projects/${state.currentProjectId}/cameras`, {
+      method: 'PUT', body: JSON.stringify({ camera_body: input.dataset.body, offset_seconds: minutes * 60 }),
+    });
+    toast(r.moved_by ? `Moved ${input.dataset.body || 'those'} photos by ${Math.round(r.moved_by / 60)} min. Bursts regrouped.` : 'No change');
+    loadPhotos();
+  } catch (err) { toast(err.message, 6000); }
+}
+
+/* ================= backup, restore, print PDF ================= */
+function backupProject() {
+  if (!state.currentProjectId) return;
+  toast('Preparing the backup. Large weddings take a minute before the download starts.', 6000);
+  window.location = `/api/projects/${state.currentProjectId}/backup.zip`;
+}
+
+async function onRestoreChosen(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  toast('Restoring ' + file.name + '…', 6000);
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const r = await api('/api/restore', { method: 'POST', body: fd });
+    await loadProjects();
+    await selectProject(r.project_id);
+    toast(`Restored ${r.photos.toLocaleString()} photos`);
+  } catch (err) { toast('Restore failed: ' + err.message, 8000); }
+}
+
+function exportAlbumPdf() {
+  const id = currentAlbumId(); if (!id) return;
+  const dpi = $('#pdfQuality').value, layout = $('#pdfLayout').value;
+  if (dpi === '300') toast('Building the print PDF. This takes a while for big albums.', 6000);
+  window.location = `/api/albums/${id}/export.pdf?dpi=${dpi}&layout=${layout}`;
 }

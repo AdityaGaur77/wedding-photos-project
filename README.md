@@ -1,177 +1,144 @@
-# ShaadiLens — AI Wedding Album Studio
+# ShaadiLens
 
-Local, private, AI-assisted desk for **Indian wedding photographers**: upload every frame,
-let ShaadiLens sort them by ceremony, score their print-worthiness, hunt down the keepers,
-and export the final album — PDF, shareable page, or ceremony-wise ZIP.
+ShaadiLens is a Windows desktop app for Indian wedding photographers. It reads a whole wedding (2,000 to 5,000 frames), sorts the frames by ceremony, scores each one for print, flags blurry shots and closed eyes, and helps you cull to the album. Then it exports a print PDF, a proofing gallery for the couple, a ZIP by ceremony, or ratings for Lightroom.
 
-![Platform](https://img.shields.io/badge/platform-Windows%20local%20web%20app-4a0e18)
-![Privacy](https://img.shields.io/badge/photos-stay%20on%20your%20machine-d4af37)
-![Version](https://img.shields.io/badge/version-1.0.0-d4af37)
+Everything runs on your PC. Photos are never uploaded anywhere unless you turn on the optional Cloud AI captions with your own key.
+
+![Platform](https://img.shields.io/badge/platform-Windows%20desktop-24211f)
+![Privacy](https://img.shields.io/badge/photos-stay%20on%20your%20PC-e3a33b)
+![Version](https://img.shields.io/badge/version-1.1.0-e3a33b)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-## Demo in 60 seconds
+## Install
 
-```bat
+Download `ShaadiLens-Setup.exe` from the releases page and run it. You do not need Python. ShaadiLens opens in your browser at http://127.0.0.1:8471, and your weddings are stored in `%LOCALAPPDATA%\ShaadiLens\data`. Uninstalling keeps them.
+
+To build the installer yourself, install Python 3.11 and (for the Setup.exe) Inno Setup 6, then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
+```
+
+Without Inno Setup the script makes a portable `dist\ShaadiLens-windows.zip` instead.
+
+## Run from source
+
+```powershell
 py -3.11 -m pip install -r requirements.txt
+py -3.11 scripts/download_models.py
 py -3.11 scripts/seed_demo.py
 run.bat
 ```
 
-`seed_demo.py` creates **“Sharma & Kapoor — Demo Wedding”** with 22 pre-analysed frames,
-ceremonies auto-assigned, a top-10 album and 5 AI-matched shot-list items — so every feature
-is clickable immediately. Delete it in the app anytime; the real `data/` folder is gitignored.
+`seed_demo.py` adds a demo wedding with 22 analysed frames, ceremonies, a top-10 album and a part-done shot list, so you can click through every screen at once. The `data\` folder is gitignored; delete it to start clean.
 
-## Why this exists
+## Why it exists
 
-A wedding photographer shoots 2,000–5,000 frames over three days, then spends **weeks** culling
-and laying out the album — usually alone, at 1 a.m., with Lightroom's folder view. ShaadiLens
-does the boring 80%: sorting, scoring, bursting, de-duping, naming, and picking the frames that
-actually make the album — then exports it client-ready.
-
-## Quick start
-
-```bat
-py -3.11 -m pip install -r requirements.txt
-run.bat
-```
-
-Then open **http://127.0.0.1:8471** (run.bat opens it automatically).
+A wedding photographer shoots thousands of frames over three days and then spends weeks culling and laying out the album, usually alone and late at night in Lightroom's folder view. ShaadiLens does the sorting, scoring, burst grouping and de-duplication, and leaves the final calls to you.
 
 ## What it does
 
-### Ingest & auto-analysis (fully offline, on upload)
-- **Scene detection** — indoor vs outdoor via sky/foliage ratios
-- **Sharpness** — variance of Laplacian; **exposure** — mean brightness; **contrast**
-- **Faces & smiles** — OpenCV Haar cascades tag face counts at upload; the **People** tab uses YuNet + SFace for real identity clustering
-- **RAW support** — CR2/CR3/NEF/NRW/ARW/DNG/RW2/ORF/RAF import via their embedded JPEG preview (no new dependencies); the RAW master is kept for archival while the app analyses and serves a high-quality JPEG
-- **Print-worthiness score** (0–100) — blend of sharpness, exposure, contrast, resolution, faces
-- **Bursts** — photos shot ≤2.5s apart, same camera, similar content, become one group; the sharpest frame is auto-marked `BURST PICK`
-- **Near-duplicates** — exhaustive vectorised 64-bit dHash scan (catches pairs differing in any bits)
-- **EXIF timeline** — one click groups the day into time clusters and assigns them to ceremonies
+### Bringing photos in
 
-### People — who's who (fully local face AI)
-**People** tab: YuNet (detection) + SFace (128-d embeddings) group every face in the wedding —
-the couple, both families, the kids. Rename clusters to Maa / Papa / the Sharma family, then
-filter the entire library (or search "photos of Maa") in one click. Wrong clusters can be
-**merged** (survives future re-scans) or forgotten. Threshold cosine 0.363; scan runs in
-25-photo chunks with a progress bar. Nothing leaves the machine — models ship in this build
-(or `py scripts/download_models.py` after a fresh clone).
+Read a folder in place (Add photos, then Read a folder in place). ShaadiLens reads the card or folder where it is, subfolders included, and never moves, edits or deletes those files. A 50 GB wedding needs no extra 50 GB of disk. The import runs in the background, so you can close the browser tab and come back to a progress bar.
 
-### Sorting & culling
-- Per-photo **star rating, favourite, reject** — fast keyboard culling (`F`, `X`, `1`–`5`)
-- **Ceremony tagging** (Mehendi → Pheras → Vidaai → Reception…) with wedding-type templates:
-  Hindu North/South Indian, Muslim Nikah, Sikh Anand Karaj, Christian church wedding
-- Filters: ceremony · indoor/outdoor · favourites · rejected · unreviewed · best
-- Grid multi-select with shift-click range selection, bulk assign/favourite/reject/rate
+You can also upload files, which copies them into ShaadiLens. Both ways skip a file that is already in the wedding.
 
-### Natural-language search
-Type what you want, get the best matches ranked:
+RAW files (CR2, CR3, NEF, NRW, ARW, DNG, RW2, ORF, RAF) are read through the JPEG preview inside them. HEIC from iPhones works through `pillow-heif`.
 
-> "candid outdoor couple shots during mehendi" · "best sharp bride portrait" · "blurry" · "5 star" · "rated 3+" · "unreviewed" · "vidaai"
+### Scoring, on your PC
 
-Offline synonym-aware parser (mehendi/mehndi/henna, pheras/phere/saptapadi, outdoor→garden/lawn/rooftop…).
-Ranks by constraint + caption/tag match + quality tiebreak.
+Each frame gets a print score from 0 to 100 from its sharpness, exposure, contrast, resolution and faces. ShaadiLens also tags indoor or outdoor, counts faces and smiles, and flags faces whose eyes look closed. The closed-eye check is a heuristic: sunglasses and side profiles can also be flagged, so treat it as a list to look at, not an automatic reject.
 
-### Client proofing (the WhatsApp loop, closed)
-The **Proofing gallery** is not just a viewer — the couple taps photos to mark
-**favourites** (persisted in their browser), then **Download my picks** / **Copy list** produces a filename list. Back in the app,
-**Import client picks** reads that list and favourites the matching photos automatically.
-Selection-file names match camera filenames, so leave the ZIP prefix blank until delivery.
+Bursts are frames from one camera shot within 2.5 seconds with similar content. The sharpest frame of each burst is marked to keep. Near-duplicates are found by comparing a 64-bit picture hash of every pair.
 
-### Pro workflows
-- **Cull session** — one click: unreviewed photos, blurriest first; F/X rate & reject and auto-advance. The way to burn through 3,000 frames before chai gets cold.
-- **Burst review** — every burst group, sharpest frame auto-marked KEEP; reject the rest one click per group or all at once
-- **Ceremonies manager** — rename, reorder or add ceremony buckets per wedding (Gauna, Kokam, reception…), straight from the hero bar
-- **Undo** — Ctrl+Z restores reject/rate/favourite/ceremony/bulk edits (stack of the last 40 actions)
-- **Delete files** — single (lightbox) or bulk (selection) removal from the library
-- **Histogram** — live RGB histogram in the lightbox for exposure sanity checks
-- **EXIF camera line** — body · focal length · aperture · ISO · shutter, shown per photo
-- **Send to Lightroom** — one ZIP of `.xmp` sidecars (stars, reject, favourite as Red label, ceremony keyword). Copy them next to your RAW files, then *Metadata → Read Metadata from Files*. Lightroom reads sidecars only for RAW files, not JPEGs.
-- **Delivery prefix** — ZIP export can rename to `RohitIshani_0001.jpg` (off by default to keep proofing names valid)
+Second shooters rarely set their camera clock. In Camera clocks you enter how many minutes a camera is off, and its photos move on the timeline. Later imports from that camera move too, and bursts are regrouped.
 
-### Best picks & albums
-- **AI best picks** — top-N per ceremony by quality, with burst non-winners and near-duplicates excluded; one click adds the whole set to an album
-- **Albums** — drag-to-reorder; exports:
-  - **PDF album** — maroon & gold cover, per-ceremony sections, polaroid-style grid
-  - **Proofing gallery** — single self-contained HTML (lightbox + favourite picking) — send over WhatsApp/email
-  - **ZIP** — photos organized into ceremony folders
-- Watermark is burned into every proofing-gallery image and into the PDF album
+### Culling
 
-### Wedding shot list
-Auto-generated coverage checklist per wedding type (20/12/11/9/9 must-have shots).
-**Auto-match with AI** scans captions + tags + ceremony assignments and checks off what you already got.
+Rate with `1` to `5`, keep with `F`, reject with `X`. Cull session shows unreviewed photos blurriest first and moves on after each call. Ctrl+Z undoes the last 40 changes.
 
-### Stats dashboard
-Totals, average quality, favourites/rejected, blurry & exposure-issue counts,
-per-ceremony bars, indoor/outdoor split, rating distribution, top 6 frames.
+Ceremony templates cover Hindu North and South Indian, Muslim Nikah, Sikh Anand Karaj and Christian church weddings. Sort by ceremony time groups the day into time blocks and assigns each block to a ceremony; you can rename, reorder and add ceremonies per wedding.
 
-### Optional cloud vision (BYO key)
-Settings → Cloud AI: any OpenAI-compatible `chat/completions` vision endpoint
-(OpenAI, OpenRouter, local vLLM…). When configured, ShaadiLens captions each photo,
-refines scene/tags, and flags portfolio-worthy frames. Without a key, everything above
-works **fully offline**. Your key is stored only in `data/shaadilens.db` on this machine.
+The search box takes plain words and ranks the matches: "candid outdoor couple shots during mehendi", "best sharp bride portrait", "eyes closed", "rated 3+", "unreviewed", "photos of Maa". It knows common spellings and synonyms (mehendi, mehndi, henna; pheras, saptapadi).
+
+### People
+
+The People tab finds every face with YuNet and groups them with SFace, both on your PC. Name the groups (Maa, Papa, the couple) and filter the library or search by name. You can merge two groups that are the same person, and names and merges survive a new scan. The scan runs in the background.
+
+### Albums and delivery
+
+Best picks takes the top frames of each ceremony, leaving out weaker burst frames and duplicates, and adds them to an album in one click. Drag to reorder.
+
+An album exports as:
+
+- a PDF album, at 150 dpi for screen proofs or 300 dpi for a print lab, with 6, 2 or 1 photo per page
+- a proofing gallery: one HTML file the couple opens on a phone, taps their favourites in, and sends you back as a list. Import client picks favourites those photos for you. Each image carries your watermark.
+- a ZIP with one folder per ceremony, with an optional file name prefix such as `RohitIshani_0001.jpg`
+
+Lightroom ratings (Export menu) gives one `.xmp` sidecar per photo with the stars, rejects (rating -1 and the keyword "Rejected"), favourites (red label) and the ceremony as a keyword. Copy them next to your RAW files and choose Metadata, Read Metadata from Files. Lightroom reads sidecars only for RAW files.
+
+### Backup
+
+Back up this wedding saves every rating, name, album and setting, plus the photos ShaadiLens copied, in one ZIP. Restore backup (top bar) opens it as a new wedding on this PC or another one. Photos read in place are not inside the backup, so the restored wedding expects them at the same path.
+
+### Shot list and stats
+
+Each wedding type comes with a list of must-have shots. Match with photos checks your library against it. The Stats tab shows totals, average score, per-ceremony counts, the indoor and outdoor split, ratings and the top frames.
+
+### Optional Cloud AI
+
+In Settings you can point ShaadiLens at any OpenAI-compatible vision endpoint (OpenAI, OpenRouter, a local vLLM). It then writes a caption for each photo and refines tags. This uses your own key and costs money per photo on paid endpoints. The key is stored only in the local database.
 
 ## Keyboard shortcuts
 
 | Key | Action | | Key | Action |
 |-----|--------|-|-----|--------|
-| `/` | Focus search | | `F` | Favourite |
-| `←` `→` | Navigate photos | | `X` | Reject |
-| `A` | Select current photo | | `1`–`5` / `0` | Rate / clear |
-| `U` | Upload | | `E` | Export album PDF |
-| `Esc` | Close panel / end cull | | `Ctrl+Z` | Undo |
+| `/` | Search | | `F` | Favourite |
+| `←` `→` | Previous, next photo | | `X` | Reject |
+| `A` | Select this photo | | `1`–`5`, `0` | Rate, clear rating |
+| `U` | Upload files | | `E` | Album PDF |
+| `Esc` | Close, end cull session | | `Ctrl+Z` | Undo |
 
-## Data & privacy
+## Similar tools
 
-All photos, thumbnails and the SQLite DB live in `.\data\`. Nothing leaves the machine
-(except requests to the Cloud-AI endpoint you explicitly configure). Delete `data\` to reset.
-
-## Stack
-
-FastAPI · SQLite · Pillow · OpenCV DNN (YuNet + SFace) · NumPy · vanilla JS/CSS — no build step.
+Aftershoot, Imagen, Narrative Select and FilterPixel are paid culling tools, most of them subscriptions or per-photo pricing, and some send photos to the cloud. Indian services such as Premagic and Photon Weddifly focus on online galleries and guest face search. ShaadiLens is free, offline, and built around Indian ceremonies, client proofing and album delivery in one place. It does not edit or retouch photos.
 
 ## Tests
 
-```bat
+```powershell
 py -3.11 -m pip install pytest httpx
 py -3.11 -m pytest tests -q
 ```
 
-57 tests cover the CV pipeline, the search ranker, face clustering (+ merges), RAW import,
-the export builders (PDF/ZIP/proofing gallery) and the full API (upload → cull → album →
-export), all in an isolated temp data dir. `conftest.py` wipes it on session end.
+65 tests cover the image analysis, search, face grouping and merges, RAW import, folder import, camera clocks, closed eyes, background jobs, backup and restore, the PDF, ZIP, XMP and gallery exports, and the API from upload to export. They run against a temporary data folder.
 
 ```
 ShaadiLens/
-├── app/           # db, analysis (CV), faces (YuNet+SFace), search (NLP), cloud_ai, export, main (API)
-├── static/        # index.html · styles.css · app.js
-├── models/        # YuNet + SFace ONNX (gitignored; fetched by scripts/download_models.py)
-├── scripts/       # download_models.py · seed_demo.py
-├── tests/         # pytest suite (57 tests)
-├── sample_photos/ # 22 synthetic frames for the demo
-├── data/          # runtime — gitignored (created on first run)
-├── LICENSE · README.md · run.bat · requirements.txt
+├── app/           db, analysis, faces, search, cloud_ai, export, backup, jobs, raw, main (API)
+├── static/        index.html, styles.css, app.js
+├── models/        YuNet and SFace ONNX files (gitignored; scripts/download_models.py fetches them)
+├── scripts/       launcher.py, build_windows.ps1, installer.iss, download_models.py, seed_demo.py
+├── tests/         pytest suite
+├── sample_photos/ 22 synthetic frames for the demo
+└── data/          created on first run, gitignored
 ```
+
+Stack: FastAPI, SQLite, Pillow, OpenCV (YuNet and SFace), NumPy, plain JavaScript and CSS. There is no build step for the interface.
 
 ## Troubleshooting
 
-- **Port busy?** `py -3.11 -m uvicorn app.main:app --port 8472` and open that URL.
-- **HEIC (iPhone)?** Supported via `pillow-heif`. If a file still fails, re-export as JPEG.
-- **Face tab says models are missing?** Run `py scripts/download_models.py` once.
-- **Faces not detected in heavy stylized edits?** Expected — YuNet is conservative;
-  sharpness/exposure/scene scores are unaffected.
-- **Wrong indoor/outdoor calls?** It's a transparent heuristic; override per photo (badge / lightbox) any time.
-- **Reset everything:** stop the app, delete `data\`.
+- Port 8471 busy: run `py -3.11 -m uvicorn app.main:app --port 8472` and open that address.
+- People tab says the models are missing: run `py -3.11 scripts/download_models.py` once.
+- A HEIC file fails: export it as JPEG.
+- Indoor or outdoor is wrong: it is a simple colour heuristic. Change it in the photo viewer.
+- A restored wedding shows "File missing on disk": its photos were read in place from a folder that is not on this PC. Copy that folder to the same path.
+- To reset everything, close the app and delete the `data` folder.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Do what you like with it; keep the notice.
+MIT, see [LICENSE](LICENSE).
 
-## Releasing / contributing
+## Contributing
 
-Issues and PRs welcome. Before opening one: `py -3.11 -m pytest tests -q` must pass,
-and please attach a before/after screenshot for UI changes.
-
-Versioning is semver-ish from `v1.0.0`: new features in minor, fixes in patch.
-The app is intentionally offline-first — network calls happen only when you
-configure a Cloud-AI endpoint in Settings.
+Issues and pull requests are welcome. `py -3.11 -m pytest tests -q` must pass, and a before and after screenshot helps for interface changes. Versions follow semver: features raise the minor number, fixes the patch number.

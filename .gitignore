@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 # Face models are large (~39 MB) and fetched by scripts/download_models.py
 models/*.onnx
+build/
+dist/
+*.spec

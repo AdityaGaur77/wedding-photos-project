@@ -30,7 +30,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 db.init_db()
-app = FastAPI(title="ShaadiLens", version="1.0.0")
+app = FastAPI(title="ShaadiLens", version="1.1.0")
 
 # the app is a local-only tool; refuse to serve requests that arrive with an
 # unexpected Host header (blocks DNS-rebinding attacks from websites in the browser)
