@@ -17,9 +17,10 @@ py -3.11 -m PyInstaller --noconfirm --clean --onedir --name ShaadiLens `
   scripts\launcher.py
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
-$iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-if (Test-Path $iscc) {
+$iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($iscc) {
   & $iscc scripts\installer.iss
+  if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
   Write-Host "Installer: dist\ShaadiLens-Setup.exe"
 } else {
   Compress-Archive -Force -Path dist\ShaadiLens -DestinationPath dist\ShaadiLens-windows.zip
