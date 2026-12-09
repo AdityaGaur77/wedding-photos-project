@@ -103,6 +103,8 @@ function wireStaticEvents() {
   $('#epCancel').onclick = () => $('#editProjectModal').classList.add('hidden');
   $('#epSave').onclick = saveEditProject;
 
+  $('#themeBtn').onclick = cycleTheme;
+  syncThemeButton();
   $('#shortcutsBtn').onclick = () => $('#shortcutsModal').classList.remove('hidden');
   $('#scClose').onclick = () => $('#shortcutsModal').classList.add('hidden');
 
@@ -1720,4 +1722,20 @@ function exportAlbumPdf() {
   const dpi = $('#pdfQuality').value, layout = $('#pdfLayout').value;
   if (dpi === '300') toast('Building the print PDF. This takes a while for big albums.', 6000);
   window.location = `/api/albums/${id}/export.pdf?dpi=${dpi}&layout=${layout}`;
+}
+
+
+/* ================= theme ================= */
+const THEMES = ['system', 'light', 'dark'];
+function currentTheme() { return document.documentElement.dataset.theme || 'system'; }
+function syncThemeButton() {
+  const t = currentTheme();
+  $('#themeBtn').textContent = 'Theme: ' + t[0].toUpperCase() + t.slice(1);
+}
+function cycleTheme() {
+  const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+  if (next === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = next;
+  try { if (next === 'system') localStorage.removeItem('shaadilens-theme'); else localStorage.setItem('shaadilens-theme', next); } catch (_) {}
+  syncThemeButton();
 }

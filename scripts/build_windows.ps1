@@ -12,6 +12,8 @@ py -3.11 -m PyInstaller --noconfirm --clean --onedir --name ShaadiLens `
   --collect-all cv2 `
   --collect-submodules uvicorn `
   --hidden-import pillow_heif `
+  --exclude-module matplotlib `
+  --exclude-module tkinter `
   scripts\launcher.py
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
